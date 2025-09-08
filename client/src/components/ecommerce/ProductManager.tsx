@@ -553,7 +553,7 @@ export default function ProductManager({ siteId }: ProductManagerProps) {
         
         <Card className="p-4">
           <div className="flex items-center">
-            <Inventory className="h-8 w-8 text-orange-600" />
+            <Box className="h-8 w-8 text-orange-600" />
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">En stock</p>
               <p className="text-2xl font-bold text-gray-900">
