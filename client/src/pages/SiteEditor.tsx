@@ -101,7 +101,20 @@ export default function SiteEditor() {
 
   useEffect(() => {
     if (site?.content) {
-      setSiteContent(site.content as SiteContent);
+      const content = site.content as any;
+      // S'assurer que blocks est toujours un tableau pour éviter les erreurs
+      setSiteContent({
+        title: content.title || site.name || "",
+        tagline: content.tagline || site.businessDescription || "",
+        blocks: Array.isArray(content.blocks) ? content.blocks : [],
+        seoTitle: content.seoTitle || site.seoTitle || site.name || "",
+        seoDescription: content.seoDescription || site.seoDescription || site.businessDescription || "",
+        styles: content.styles || {
+          primaryColor: "#3b82f6",
+          secondaryColor: "#1f2937",
+          fontFamily: "Inter"
+        }
+      });
     } else if (site) {
       // Initialize with basic content structure
       setSiteContent({
@@ -214,7 +227,7 @@ export default function SiteEditor() {
 
     setSiteContent(prev => ({
       ...prev,
-      blocks: [...prev.blocks, newBlock]
+      blocks: [...(prev.blocks || []), newBlock]
     }));
   }, []);
 
@@ -251,7 +264,7 @@ export default function SiteEditor() {
   const updateBlock = useCallback((blockId: string, updates: Partial<ContentBlock>) => {
     setSiteContent(prev => ({
       ...prev,
-      blocks: prev.blocks.map(block =>
+      blocks: (prev.blocks || []).map(block =>
         block.id === blockId ? { ...block, ...updates } : block
       )
     }));
@@ -260,7 +273,7 @@ export default function SiteEditor() {
   const deleteBlock = useCallback((blockId: string) => {
     setSiteContent(prev => ({
       ...prev,
-      blocks: prev.blocks.filter(block => block.id !== blockId)
+      blocks: (prev.blocks || []).filter(block => block.id !== blockId)
     }));
     setSelectedBlockId(null);
   }, []);
