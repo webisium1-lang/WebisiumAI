@@ -32,7 +32,8 @@ import {
   Utensils,
   Music,
   Code,
-  Gamepad2
+  Gamepad2,
+  Calendar
 } from 'lucide-react';
 
 interface OnboardingData {
