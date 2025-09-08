@@ -62,7 +62,7 @@ Répondez uniquement en JSON avec cette structure exacte:
 }`;
 
       const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Using GPT-4o, the latest available OpenAI model
+        model: "gpt-5", // Using GPT-5, OpenAI's most powerful model (August 2025)
         messages: [
           {
             role: "system",
@@ -75,7 +75,7 @@ Répondez uniquement en JSON avec cette structure exacte:
         ],
         response_format: { type: "json_object" },
         temperature: 0.7,
-        max_tokens: 2000
+        max_tokens: 3000 // GPT-5 supports longer context and better generation
       });
 
       const content = JSON.parse(response.choices[0].message.content || "{}");
@@ -102,7 +102,7 @@ Répondez uniquement en JSON avec cette structure exacte:
       const systemPrompt = systemPrompts[type as keyof typeof systemPrompts] || systemPrompts.text;
       
       const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Using GPT-4o, the latest available OpenAI model
+        model: "gpt-5", // Using GPT-5, OpenAI's most powerful model (August 2025)
         messages: [
           {
             role: "system",
@@ -114,7 +114,7 @@ Répondez uniquement en JSON avec cette structure exacte:
           }
         ],
         temperature: 0.7,
-        max_tokens: options.length === 'long' ? 1500 : options.length === 'short' ? 500 : 800
+        max_tokens: options.length === 'long' ? 2500 : options.length === 'short' ? 800 : 1200 // GPT-5 enhanced capacity
       });
 
       return response.choices[0].message.content || this.getMockTextContent(type, prompt);
