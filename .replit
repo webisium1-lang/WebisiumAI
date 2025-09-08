@@ -40,3 +40,6 @@ integrations = ["javascript_database:1.0.0"]
 [[ports]]
 localPort = 5000
 externalPort = 80
+
+[objectStorage]
+defaultBucketID = "replit-objstore-ad9a46bc-fda6-447c-8302-cebf3905a528"
