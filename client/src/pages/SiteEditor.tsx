@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,6 +54,7 @@ export default function SiteEditor() {
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
+  const { handleError } = useErrorHandler();
   const queryClient = useQueryClient();
 
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
@@ -75,17 +76,12 @@ export default function SiteEditor() {
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
+      handleError(new Error("Unauthorized"), {
+        customMessage: "Vous avez été déconnecté.",
+        redirectToLogin: true
       });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
     }
-  }, [isAuthenticated, authLoading, toast]);
+  }, [isAuthenticated, authLoading, handleError]);
 
   const { data: site, isLoading: siteLoading } = useQuery<Site>({
     queryKey: ["/api/sites", id],
@@ -146,21 +142,8 @@ export default function SiteEditor() {
       });
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Erreur",
-        description: "Impossible de sauvegarder le site.",
-        variant: "destructive",
+      handleError(error, {
+        customMessage: "Impossible de sauvegarder le site."
       });
     },
   });
@@ -196,26 +179,13 @@ export default function SiteEditor() {
       });
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized", 
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Erreur IA",
-        description: "La génération de contenu a échoué.",
-        variant: "destructive",
+      handleError(error, {
+        customMessage: "La génération de contenu a échoué."
       });
     },
   });
 
-  const addBlock = (type: ContentBlock['type']) => {
+  const addBlock = useCallback((type: ContentBlock['type']) => {
     const newBlock: ContentBlock = {
       id: `block-${Date.now()}`,
       type,
@@ -227,7 +197,7 @@ export default function SiteEditor() {
       ...prev,
       blocks: [...prev.blocks, newBlock]
     }));
-  };
+  }, []);
 
   const getDefaultContent = (type: ContentBlock['type']) => {
     switch (type) {
@@ -259,24 +229,24 @@ export default function SiteEditor() {
     }
   };
 
-  const updateBlock = (blockId: string, updates: Partial<ContentBlock>) => {
+  const updateBlock = useCallback((blockId: string, updates: Partial<ContentBlock>) => {
     setSiteContent(prev => ({
       ...prev,
       blocks: prev.blocks.map(block =>
         block.id === blockId ? { ...block, ...updates } : block
       )
     }));
-  };
+  }, []);
 
-  const deleteBlock = (blockId: string) => {
+  const deleteBlock = useCallback((blockId: string) => {
     setSiteContent(prev => ({
       ...prev,
       blocks: prev.blocks.filter(block => block.id !== blockId)
     }));
     setSelectedBlockId(null);
-  };
+  }, []);
 
-  const generateHTML = (content: SiteContent) => {
+  const generateHTML = useCallback((content: SiteContent) => {
     const blocksHTML = content.blocks.map(block => {
       switch (block.type) {
         case 'text':
@@ -314,9 +284,12 @@ export default function SiteEditor() {
     </div>
 </body>
 </html>`;
-  };
+  }, []);
 
-  const selectedBlock = selectedBlockId ? siteContent.blocks.find(b => b.id === selectedBlockId) : null;
+  const selectedBlock = useMemo(() => 
+    selectedBlockId ? siteContent.blocks.find(b => b.id === selectedBlockId) : null,
+    [selectedBlockId, siteContent.blocks]
+  );
 
   if (authLoading || siteLoading) {
     return (
