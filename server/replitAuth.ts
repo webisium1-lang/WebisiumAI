@@ -24,9 +24,18 @@ const getOidcConfig = memoize(
 
 export function getSession() {
   const sessionTtl = 7 * 24 * 60 * 60 * 1000; // 1 week
-  // Temporarily using memory store for compatibility with express-session 1.0.0
+  
+  const PgSession = connectPg(session);
+  
   return session({
+    store: new PgSession({
+      conString: process.env.DATABASE_URL!,
+      tableName: "sessions",
+      createTableIfMissing: false, // Table already exists from schema
+    }),
     secret: process.env.SESSION_SECRET!,
+    resave: false,
+    saveUninitialized: false,
     cookie: {
       httpOnly: true,
       secure: false, // Set to false for development with HTTP
