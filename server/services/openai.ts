@@ -259,6 +259,9 @@ Répondez uniquement en JSON avec cette structure exacte:
         </div>
     </section>
 
+    <!-- E-COMMERCE SECTION (si applicable) -->
+    ${this.generateEcommerceSection(params)}
+
     <!-- CONTACT SECTION -->
     <section id="contact" class="contact-section">
         <div class="container">
@@ -325,6 +328,21 @@ Répondez uniquement en JSON avec cette structure exacte:
             e.preventDefault();
             alert('Message envoyé avec succès! Nous vous répondrons rapidement.');
         });
+
+        // E-commerce functionality
+        function addToCart(productId, productName, price) {
+            alert(`${productName} ajouté au panier (${price}€)! Commande directe disponible.`);
+        }
+
+        function buyNow(productId, productName, price) {
+            // Integration Stripe directe pour achat immédiat
+            if (window.Stripe) {
+                // Redirection vers page de paiement Stripe
+                window.location.href = `/checkout?product=${productId}&name=${encodeURIComponent(productName)}&price=${price}`;
+            } else {
+                alert(`Achat immédiat de ${productName} (${price}€) - Redirection vers le paiement...`);
+            }
+        }
     </script>
 </body>
 </html>`;
@@ -722,8 +740,197 @@ Répondez uniquement en JSON avec cette structure exacte:
                 gap: 2rem;
                 text-align: center;
             }
+
+            /* E-COMMERCE SECTION */
+            .ecommerce-section {
+                padding: 100px 0;
+                background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            }
+
+            .products-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 2rem;
+                margin-top: 3rem;
+            }
+
+            .product-card {
+                background: white;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .product-card:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            }
+
+            .product-image {
+                width: 100%;
+                height: 200px;
+                background: linear-gradient(45deg, ${colors.primary}, ${colors.secondary});
+                position: relative;
+                overflow: hidden;
+            }
+
+            .product-image::before {
+                content: '🛍️';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                font-size: 4rem;
+                opacity: 0.3;
+            }
+
+            .product-info {
+                padding: 2rem;
+            }
+
+            .product-title {
+                font-size: 1.3rem;
+                font-weight: 600;
+                margin-bottom: 1rem;
+                color: #333;
+            }
+
+            .product-description {
+                color: #666;
+                margin-bottom: 1.5rem;
+                line-height: 1.6;
+            }
+
+            .product-price {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: ${colors.primary};
+                margin-bottom: 1.5rem;
+            }
+
+            .product-actions {
+                display: flex;
+                gap: 1rem;
+            }
+
+            .btn-add-cart, .btn-buy-now {
+                flex: 1;
+                padding: 0.8rem;
+                border: none;
+                border-radius: 50px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .btn-add-cart {
+                background: transparent;
+                color: ${colors.primary};
+                border: 2px solid ${colors.primary};
+            }
+
+            .btn-add-cart:hover {
+                background: ${colors.primary};
+                color: white;
+            }
+
+            .btn-buy-now {
+                background: ${colors.primary};
+                color: white;
+            }
+
+            .btn-buy-now:hover {
+                background: ${colors.secondary};
+                transform: translateY(-2px);
+            }
         }
     `;
+  }
+
+  private generateEcommerceSection(params: SiteGenerationParams): string {
+    // Détermine si on doit inclure une section e-commerce selon le secteur
+    const needsEcommerce = ['artisanat-alimentation', 'commerce', 'boutique', 'vente', 'produits'].some(
+      keyword => params.sector.includes(keyword) || params.description.toLowerCase().includes(keyword)
+    );
+
+    if (!needsEcommerce) return '';
+
+    const products = this.getDefaultProducts(params.sector);
+    
+    return `
+    <section id="boutique" class="ecommerce-section">
+        <div class="container">
+            <h2 class="section-title">🛍️ Notre Boutique Exclusive</h2>
+            <div class="products-grid">
+                ${products.map(product => `
+                <div class="product-card">
+                    <div class="product-image"></div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-description">${product.description}</p>
+                        <div class="product-price">${product.price}€</div>
+                        <div class="product-actions">
+                            <button class="btn-add-cart" onclick="addToCart('${product.id}', '${product.name}', ${product.price})">
+                                Ajouter au Panier
+                            </button>
+                            <button class="btn-buy-now" onclick="buyNow('${product.id}', '${product.name}', ${product.price})">
+                                Acheter Maintenant
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `).join('')}
+            </div>
+        </div>
+    </section>`;
+  }
+
+  private getDefaultProducts(sector: string): Array<{id: string, name: string, description: string, price: number}> {
+    const productCatalogs = {
+      'artisanat-alimentation': [
+        {
+          id: 'prod-1',
+          name: '🥖 Pain Artisanal Bio',
+          description: 'Pain traditionnel français au levain naturel, cuit au feu de bois selon nos recettes ancestrales.',
+          price: 4.50
+        },
+        {
+          id: 'prod-2', 
+          name: '🧀 Plateau de Fromages Premium',
+          description: 'Sélection de 6 fromages français d\'exception, affinés par nos maîtres fromagers.',
+          price: 29.90
+        },
+        {
+          id: 'prod-3',
+          name: '🍯 Miel de Lavande Provence',
+          description: 'Miel artisanal récolté dans les champs de lavande de Provence, 100% naturel et bio.',
+          price: 12.50
+        }
+      ],
+      default: [
+        {
+          id: 'prod-1',
+          name: '⭐ Produit Premium',
+          description: 'Notre produit phare alliant qualité exceptionnelle et innovation technologique.',
+          price: 99.00
+        },
+        {
+          id: 'prod-2',
+          name: '🎯 Solution Personnalisée', 
+          description: 'Service sur-mesure adapté à vos besoins spécifiques avec accompagnement dédié.',
+          price: 199.00
+        },
+        {
+          id: 'prod-3',
+          name: '🚀 Pack Complet',
+          description: 'Offre tout-inclus avec support prioritaire et garantie satisfaction totale.',
+          price: 299.00
+        }
+      ]
+    };
+
+    return productCatalogs[sector as keyof typeof productCatalogs] || productCatalogs.default;
   }
 
   private getColorScheme(palette: string): { primary: string; secondary: string } {

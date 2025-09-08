@@ -22,7 +22,7 @@ interface SitePreviewProps {
 
 function SitePreview({ content }: SitePreviewProps) {
   const previewHTML = useMemo(() => {
-    const blocksHTML = content.blocks.map(block => {
+    const blocksHTML = (content.blocks || []).map(block => {
       switch (block.type) {
         case 'text':
           const Tag = block.content.tag || 'p';
