@@ -459,7 +459,7 @@ export default function SiteEditor() {
                    currentPlan === 'medium' ? 'IA Avancée (Textes/SEO)' : 
                    'IA PRO (Génération complète)'}
                 </Button>
-                {maxPages > 0 && siteContent.blocks.length >= maxPages && (
+                {maxPages > 0 && (siteContent.blocks || []).length >= maxPages && (
                   <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded">
                     ⚠️ Limite de {maxPages} pages atteinte (Plan {currentPlan})
                   </p>
@@ -533,7 +533,7 @@ export default function SiteEditor() {
         <div className="flex-1 p-6 overflow-auto bg-muted/30">
           <div className="max-w-4xl mx-auto bg-card border border-border rounded-lg shadow-lg">
             <div className="p-8">
-              {siteContent.blocks.map((block, index) => (
+              {(siteContent.blocks || []).map((block, index) => (
                 <div
                   key={block.id}
                   className={`group relative mb-4 p-4 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
@@ -601,7 +601,7 @@ export default function SiteEditor() {
                 </div>
               ))}
               
-              {siteContent.blocks.length === 0 && (
+              {(siteContent.blocks || []).length === 0 && (
                 <div className="text-center py-12 text-muted-foreground">
                   <Type className="w-12 h-12 mx-auto mb-4 opacity-50" />
                   <p>Votre toile est vide. Ajoutez des éléments depuis la barre latérale.</p>
