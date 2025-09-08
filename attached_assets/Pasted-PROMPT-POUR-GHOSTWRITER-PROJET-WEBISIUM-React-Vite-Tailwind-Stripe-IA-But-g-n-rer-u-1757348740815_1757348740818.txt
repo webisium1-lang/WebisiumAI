@@ -1,0 +1,328 @@
+PROMPT POUR GHOSTWRITER — PROJET “WEBISIUM” (React + Vite + Tailwind + Stripe + IA)
+
+But : générer une application SaaS nommée Webisium qui permet de créer des sites web par abonnement (Classic / Medium / Big). L’app doit être complète pour un MVP prêt à être testée en développement (mode test Stripe), et structurée pour extension (IA texte/images, e-commerce, facturation).
+Stack demandé : React (Vite), Tailwind CSS, Node (Express ou serverless endpoints) pour webhooks/checkout, Stripe Checkout (mode test), intégration IA via OpenAI (ou interface mock si clé absente), stockage minimal (SQLite + Prisma ou Supabase).
+Livrables demandés : code complet, README avec instructions d’installation, .env.example, scripts npm run dev, endpoints API documentés, tests manuels.
+
+1) Exigences générales
+
+Projet bootstrappé avec Vite + React (JS ou TS — JS ok si Ghostwriter préfère).
+
+Styling : Tailwind CSS (config et src/index.css).
+
+Architecture componentisée : src/components/, pages dans src/pages/, routes via React Router or simple state-driven UI for MVP.
+
+Fichiers principaux à générer :
+
+package.json, vite.config.js
+
+tailwind.config.js, postcss.config.js
+
+src/main.jsx, src/index.css
+
+src/App.jsx
+
+src/pages/Home.jsx, Pricing.jsx, Auth.jsx, Dashboard.jsx, CreateSite/ChoosePack.jsx, CreateSite/Checkout.jsx, CreateSite/Generator.jsx, EditSite.jsx, Shop/StoreManager.jsx, Blog/Editor.jsx, Invoices.jsx, Settings.jsx
+
+src/components/* : Header, Footer, PricingCard, SitePreview, SiteEditor, ProductForm, InvoiceList, ProtectedRoute, etc.
+
+server/ (ou api/ selon structure) : endpoints node pour Stripe webhooks, sessions checkout, sauvegarde projet, génération IA (proxy vers OpenAI), factures PDF (lib : pdfkit/html-pdf).
+
+prisma/ (ou simple DB file) : schema pour Users, Sites, Plans, Products, Orders, Invoices.
+
+README.md + .env.example.
+
+2) Flux utilisateur détaillé (must be implemented)
+
+Implémente exactement les parcours ci-dessous (texte très précis pour chaque interaction).
+
+A — Landing page (/)
+
+Affiche logo, slogan : “Crée ton site en quelques minutes grâce à l’IA”.
+
+CTA : S’inscrire (ouvre /auth) et Essayer gratuitement (scroll vers Pricing).
+
+Section “Pourquoi Webisium?” (3 bullets : IA, Rapidité, No-code).
+
+Section Pricing : 3 PricingCard (Classic / Medium / Big) avec visuel, prix, bullets. Chaque carte possède bouton Choisir ce pack → ouvre modal / route /create/choose-pack?plan=....
+
+Témoignages mock. Footer (CGU, contact).
+
+B — Auth (/auth)
+
+Inscription : email + mot de passe + bouton OAuth Google (basic redirect mock ok).
+
+Connexion : email + mot de passe.
+
+Mot de passe oublié (formulaire / fake flow acceptable).
+
+Après inscription/connexion → redirect vers /dashboard.
+
+C — Dashboard (/dashboard)
+
+Welcome: “Bonjour, [Prénom]”.
+
+Bouton Créer un nouveau site → route /create/choose-pack.
+
+Liste de projets existants (cards) avec actions : Modifier (→ /site/:id/edit), Voir (→ preview), Supprimer (confirm).
+
+Section factures / abonnements : liste bref, bouton Voir factures.
+
+Statistiques sommaires : nb sites, CA (si commandes), statut abonnement.
+
+D — Choix du Pack (/create/choose-pack)
+
+Afficher les 3 packs visuellement (Gradient ou couleur dédiée par pack).
+
+Pour chaque pack, lister précisément les features (voir ci-dessous Détail des packs).
+
+Bouton Choisir ce pack déclenche le flow paiement (route /create/checkout?plan=ID).
+
+E — Checkout / Paiement (/create/checkout)
+
+Intégration Stripe Checkout en mode test. Créer une Checkout Session côté serveur (/api/create-checkout-session) pour l’abonnement choisi.
+
+Utiliser price Stripe per plan. Redirect vers Stripe Checkout, puis webhook checkout.session.completed traite la validation côté serveur et crée en base l’abonnement + site skeleton, puis redirige utilisateur sur /create/generator?siteId=....
+
+Option : si la clé Stripe n’est pas disponible, fournir un mode demo qui simule la réussite du paiement et redirige directement.
+
+F — Générateur IA (/create/generator?siteId=...)
+
+Formulaire initial (prompt) :
+
+Nom de l’entreprise
+
+Secteur (select)
+
+Services / Produits (textarea)
+
+Logo (upload ou URL)
+
+Palette souhaitée (choix rapide)
+
+Après soumission → appel à endpoint IA (/api/ai/generate-site) qui retourne : titre, tagline, structure (page list), contenus (blocs texte), suggestions SEO, images (liens ou prompts d’image).
+
+Afficher preview live (iframe or preview component).
+
+Bouton Enregistrer & Publier : sauvegarde site en DB et (MVP) génère HTML statique sauvegardé en storage (local server/storage ou S3/Cloudflare R2 mock).
+
+Big Pack : proposer option “Générer boutique e-commerce” (voir section commerce).
+
+G — Éditeur (édition infinie) (/site/:id/edit)
+
+WYSIWYG léger / page builder:
+
+Zones : header, hero, sections, footer.
+
+Ajouter/éditer bloc texte (inline), images, galerie, formulaire, CTA.
+
+Drag & drop ordonnancement (library : react-beautiful-dnd ou dnd-kit).
+
+Sauvegarde auto + versioning basique (last 5 saves).
+
+Machine IA intégrée dans l’éditeur : bouton Générer un paragraphe (ouvre modal avec options SEO, longueur, ton), résultat insérable.
+
+Preview / Publish toggle.
+
+H — Boutique (Big Pack) (/site/:id/shop)
+
+Interface CRUD produits. Chaque produit : title, description (IA optionnelle), price, images, stock.
+
+IA helper : bouton “Rédiger la fiche produit” (remplit description optimisée SEO).
+
+Statistiques ventes, commandes (mock data ok).
+
+Paiement client via Stripe Checkout for one-off payments (order flow).
+
+Export commandes (CSV).
+
+I — Blog (/site/:id/blog)
+
+Medium : CRUD articles manuels.
+
+Big : bouton Générer article IA (topic input, word count, SEO keywords), schedule publish date.
+
+Article editor with SEO panel (meta title, meta description).
+
+Comment system optional (third party integration or simple DB).
+
+J — Factures (/dashboard/invoices)
+
+Lister factures auto-générées depuis paiements Stripe.
+
+Télécharger PDF (server endpoint /api/invoices/:id/pdf). Use pdfkit or html-pdf to render invoice template.
+
+K — Settings (/settings)
+
+Profile (name, email), change password, connected accounts, billing (link to Stripe Billing Portal), cancel subscription.
+
+3) Détails techniques & API à implémenter (Endpoints)
+
+POST /api/create-checkout-session → body { planId, userId } → create Stripe Checkout Session → return sessionUrl.
+
+POST /api/webhooks/stripe → handle checkout.session.completed → mark user active, create Subscription record, create initial site skeleton siteId.
+
+POST /api/ai/generate-site → proxy to OpenAI (or local mock) : returns JSON { title, tagline, pages: [{slug, blocks}], seo, images }
+
+POST /api/sites/:siteId/save → persist site JSON + generate static HTML file in storage.
+
+GET /api/sites/:siteId/html → returns static HTML for preview or download.
+
+GET /api/invoices → list via Stripe API or DB.
+
+GET /api/invoices/:id/pdf → generate+return PDF.
+
+Auth endpoints (register/login) — JWT session or cookie-based (simpler for MVP).
+
+Env/Secrets (.env.example):
+
+VITE_STRIPE_PK=pk_test_...
+STRIPE_SECRET=sk_test_...
+DATABASE_URL=sqlite:./dev.db
+OPENAI_API_KEY=sk-...
+APP_URL=http://localhost:5173
+WEBHOOK_SECRET=whsec_...
+
+4) Détail précis des packs (texte à afficher dans les cartes — très précis)
+
+Fournis exactement ces bullets dans les PricingCard :
+
+Classic — 12€/mois
+
+Site vitrine (3 pages)
+
+IA basique : titres & slogans
+
+Upload logo + choix de thème (3 templates)
+
+Export HTML (.zip) + hébergement monsite.webisium.io
+
+Support email (48h)
+
+Medium — 29€/mois
+
+Tout Classic, plus :
+
+Pages illimitées
+
+IA avancée : textes longs + SEO suggestions
+
+Formulaire de contact & galerie photo
+
+Blog simple (CRUD articles)
+
+Hébergement + domaine personnalisé (setup guidé)
+
+Support prioritaire (<24h)
+
+Big — 69€/mois
+
+Tout Medium, plus :
+
+IA PRO : génération complète du site en 1 click (textes + images)
+
+Éditeur visual drag & drop illimité
+
+E-commerce complet (produits, commandes, paiements Stripe)
+
+Blog avancé avec génération IA + planification
+
+Facturation automatique & PDF invoices
+
+Support chat en direct
+
+5) UI / UX : instructions visuelles (ce que Ghostwriter doit implémenter)
+
+PricingCard : icône + titre + prix + bullet list + CTA. Card highlight sur Medium par défaut.
+
+Couleurs : Classic (teinte neutre), Medium (accent bleu), Big (accent orange/rouge).
+
+Responsivité : mobile first.
+
+Aperçu : SitePreview component must render srcDoc or call /api/sites/:id/html.
+
+Editor : left toolbox (blocs), Middle canvas (page), right panel (styles/SEO).
+
+Notifications : toast for saves, errors, payment success.
+
+6) Comportements temporels / quand chaque page s’ouvre (workflow strict)
+
+Landing (/) —> User clicks S’inscrire or Choisir Pack.
+
+If not authenticated → go to /auth. After login → redirect back to the action (choose pack or dashboard).
+
+Choose Pack (/create/choose-pack) → user picks pack → click Choisir ce pack -> opens /create/checkout.
+
+Checkout (/create/checkout) → create Stripe session server-side → user redirected to Stripe Checkout → on success webhook ➜ create subscription + site skeleton + redirect user to /create/generator?siteId=ID.
+
+Generator (/create/generator) → user fills business info → clicks generate → waits for IA → preview → click Enregistrer & Publier → site saved, HTML generated, listed in Dashboard.
+
+Dashboard (/dashboard) → user sees project tile with actions (Edit, View, Shop, Blog, Invoices). Edit opens Editor. Shop only if Big Pack enabled.
+
+Editor allows infinite edits, publish/unpublish at any time.
+
+7) IA integration: exact behavior & fallbacks
+
+Primary: call OpenAI (gpt-4 or gpt-3.5) for text generation via /api/ai/generate-site. Provide prompt templates for each sector (restaurant, salon, portfolio, e-commerce). Return JSON structured content.
+
+Images: call image API (DALL·E, or provide image suggestions via Unsplash API) OR return placeholders when no key.
+
+Fallback: if OPENAI_API_KEY missing, return deterministic mock content for every sector (so UI still works).
+
+8) Persistency & DB (MVP)
+
+Use Prisma + SQLite for MVP. Schema must include User, Site (json content), Plan, Product, Order, Invoice.
+
+Provide migration and a simple seed script that creates 3 sample templates & 1 admin user.
+
+9) Security & testing
+
+Sanitize user inputs for site generation.
+
+Verify Stripe webhooks signature using WEBHOOK_SECRET.
+
+Provide a TESTING.md with manual test steps for: sign up, choose pack, simulate payment, check webhook triggers, generate site, download HTML.
+
+10) README & Deliverables (must be generated)
+
+README.md with:
+
+How to install (npm install), run (npm run dev), environment variables, how to run DB migration & seed.
+
+How to configure Stripe test keys and set webhook endpoint.
+
+How to configure OpenAI key (optional).
+
+How to test flows (step-by-step).
+
+.env.example.
+
+11) Phases de livraison demandées à Ghostwriter (priorités)
+
+Commit 1 — MVP UI + Auth + Pricing + Checkout demo mode (no webhooks)
+
+Commit 2 — Stripe integration + webhook handler + basic DB
+
+Commit 3 — AI generation endpoint + Generator page
+
+Commit 4 — Editor basic WYSIWYG + Save/publish flow
+
+Commit 5 — Shop (Big pack) + invoices PDF
+
+Commit 6 — polish, README, tests, seed data
+
+Demande à Ghostwriter de committer par étape et de m’afficher la checklist de chaque étape terminée, avec instructions pour tester localement.
+
+12) Extra (copy & micro-copy à utiliser)
+
+Landing CTA: “Crée un site pro en quelques minutes — essaie gratuitement.”
+
+Pricing card CTA: “Choisir ce pack” / “En savoir plus”.
+
+Payment success: “Merci — votre abonnement est actif. Vous pouvez maintenant créer votre site.”
+
+Generator helper: “Donne quelques mots sur ton activité (ex: boulangerie artisanale, Lyon)”
+
+NOTE DE LANCEMENT (message final à Ghostwriter)
+
+Génère le projet complet selon ces specs. Priorité : MVP fonctionnel avec paiement (test), génération IA (au moins via mock si clé absente), sauvegarde du site et téléchargement HTML. Fourni le README, .env.example, et un guide de test manuel. Crée des commits/étapes clairs (voir phases). Si un choix technique est nécessaire (ex: sqlite vs supabase), choisis sqlite + prisma pour le MVP et documente comment switcher.
