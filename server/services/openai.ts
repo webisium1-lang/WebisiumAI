@@ -216,35 +216,17 @@ Répondez uniquement en JSON avec cette structure exacte:
         {
           slug: "accueil",
           title: "🏠 Accueil",
-          content: `${template.hero || 'Bienvenue dans l\'univers de l\'excellence.'} Découvrez ${params.businessName}, ${params.description}.`,
-          features: [
-            "Expertise reconnue et certifiée",
-            "Solutions 100% personnalisées", 
-            "Support client exceptionnel",
-            "Résultats mesurables garantis"
-          ]
+          content: `${template.hero || 'Bienvenue dans l\'univers de l\'excellence.'} Découvrez ${params.businessName}, ${params.description}. ✨ Expertise reconnue • Solutions 100% personnalisées • Support exceptionnel • Résultats garantis.`
         },
         {
           slug: "services",
           title: "🛠️ Nos Services Premium",
-          content: "Découvrez notre gamme exclusive de services haut de gamme, conçus pour dépasser vos attentes et transformer vos objectifs en succès durables.",
-          benefits: [
-            "Approche sur-mesure unique",
-            "Technologies de pointe",
-            "Suivi personnalisé continu",
-            "Garantie satisfaction totale"
-          ]
+          content: "Découvrez notre gamme exclusive de services haut de gamme, conçus pour dépasser vos attentes et transformer vos objectifs en succès durables. 🎯 Approche sur-mesure unique • Technologies de pointe • Suivi personnalisé continu • Garantie satisfaction totale."
         },
         {
           slug: "contact",
           title: "📞 Contactez-Nous",
-          content: `Prêt à transformer votre vision en réalité ? Échangeons sur vos projets et découvrez comment ${params.businessName} peut vous accompagner vers l'excellence.`,
-          contactInfo: {
-            phone: "01 23 45 67 89",
-            email: "contact@entreprise.fr",
-            address: "123 Avenue de l'Innovation, 75001 Paris",
-            hours: "Lundi - Vendredi : 9h - 19h"
-          }
+          content: `Prêt à transformer votre vision en réalité ? Échangeons sur vos projets et découvrez comment ${params.businessName} peut vous accompagner vers l'excellence. 📍 123 Avenue de l'Innovation, 75001 Paris • ☎️ 01 23 45 67 89 • ✉️ contact@entreprise.fr • 🕒 Lun-Ven 9h-19h`
         }
       ]
     };
@@ -252,10 +234,10 @@ Répondez uniquement en JSON avec cette structure exacte:
 
   private getMockTextContent(type: string, prompt: string): string {
     const mockResponses = {
-      'text': "Contenu professionnel généré pour répondre à votre demande. Ce texte optimisé SEO présente vos services de manière claire et engageante.",
-      'product-description': "Description produit optimisée : ce produit d'exception combine qualité supérieure et design innovant. Caractéristiques uniques qui répondent parfaitement à vos attentes.",
-      'blog-post': "Article de blog informatif et engageant qui apporte une réelle valeur ajoutée à vos lecteurs. Contenu structuré et optimisé pour le référencement naturel.",
-      'seo-content': "Contenu SEO optimisé intégrant naturellement les mots-clés stratégiques pour améliorer votre visibilité sur les moteurs de recherche."
+      'text': "🚀 Contenu premium généré avec intelligence artificielle avancée. Ce texte ultra-optimisé SEO présente vos services avec impact et conviction pour maximiser vos conversions.",
+      'product-description': "✨ Produit d'exception nouvelle génération : design révolutionnaire, qualité supérieure garantie, innovation technologique de pointe. Caractéristiques exclusives conçues pour dépasser toutes vos attentes.",
+      'blog-post': "📝 Article de blog viral et captivant, rédigé par des experts en content marketing. Valeur ajoutée exceptionnelle, storytelling puissant et optimisation SEO maximale pour propulser votre audience.",
+      'seo-content': "🎯 Contenu SEO ultra-performant intégrant stratégiquement les mots-clés haute valeur. Dominez les résultats de recherche avec ce contenu optimisé pour l'algorithme Google 2025."
     };
 
     return mockResponses[type as keyof typeof mockResponses] || mockResponses.text;
