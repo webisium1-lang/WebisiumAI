@@ -73,13 +73,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    const existingUser = await this.getUser(userData.id);
+    const userId = userData.id;
+    if (!userId) {
+      throw new Error("User ID is required");
+    }
+    
+    const existingUser = await this.getUser(userId);
     
     if (existingUser) {
       const [updatedUser] = await db
         .update(users)
         .set({ ...userData, updatedAt: new Date() })
-        .where(eq(users.id, userData.id))
+        .where(eq(users.id, userId))
         .returning();
       return updatedUser;
     }
