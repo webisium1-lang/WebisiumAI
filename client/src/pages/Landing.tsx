@@ -45,16 +45,22 @@ export default function Landing() {
       initials: "SM"
     },
     {
-      name: "Jean Dupont",
-      role: "Consultant freelance",
-      content: "J'ai créé ma boutique en ligne avec le pack Big. Les intégrations e-commerce et les factures automatiques sont parfaites !",
-      initials: "JD"
+      name: "Marc Dubois",
+      role: "Portfolio personnel",
+      content: "J'ai créé mon portfolio de développeur avec le pack Medium. L'IA a parfaitement adapté le contenu à mon profil technique !",
+      initials: "MD"
     },
     {
       name: "Amélie Lacroix",
-      role: "Photographe",
-      content: "L'éditeur visuel est incroyable. Je peux modifier mon portfolio en temps réel et voir les changements immédiatement.",
+      role: "Blog famille",
+      content: "Mon blog de recettes familiales est superbe ! L'IA comprend parfaitement les projets personnels et s'adapte au ton.",
       initials: "AL"
+    },
+    {
+      name: "Thomas Robert",
+      role: "CV en ligne",
+      content: "Mon CV en ligne généré par l'IA m'a permis de décrocher plusieurs entretiens. Le design est moderne et professionnel !",
+      initials: "TR"
     }
   ];
 
@@ -71,10 +77,10 @@ export default function Landing() {
               className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-primary to-chart-1 bg-clip-text text-transparent"
               data-testid="hero-title"
             >
-              Crée ton site en quelques minutes grâce à l'IA
+              Créez votre site parfait en quelques minutes
             </h1>
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto" data-testid="hero-description">
-              Transformez vos idées en sites web professionnels avec notre générateur alimenté par l'intelligence artificielle. Simple, rapide, et sans code.
+              Entreprise, portfolio, blog, CV... Notre IA s'adapte à tous vos projets pour créer des sites web personnalisés et optimisés. Simple, rapide, et sans code.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button 
@@ -83,7 +89,7 @@ export default function Landing() {
                 className="bg-primary text-primary-foreground hover:opacity-90 w-full sm:w-auto"
                 data-testid="cta-main"
               >
-                Crée un site pro en quelques minutes — essaie gratuitement
+                Créez votre site maintenant — essai gratuit
               </Button>
               <Button 
                 onClick={scrollToPricing}
@@ -140,7 +146,7 @@ export default function Landing() {
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold mb-4" data-testid="features-title">Pourquoi Webisium ?</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Une solution complète pour créer, gérer et faire évoluer votre présence en ligne sans aucune compétence technique.
+              Une solution complète pour créer, gérer et faire évoluer tous vos projets web - professionnels ou personnels - sans aucune compétence technique.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
@@ -163,7 +169,7 @@ export default function Landing() {
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold mb-4" data-testid="pricing-title">Choisissez votre pack</h2>
             <p className="text-muted-foreground max-w-2xl mx-auto">
-              Des solutions adaptées à tous vos besoins, de la vitrine simple au site e-commerce complet.
+              Des solutions adaptées à tous vos projets : entreprises, portfolios personnels, blogs, CV, ou toute autre passion que vous souhaitez partager.
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-8 max-w-7xl mx-auto">
@@ -173,9 +179,9 @@ export default function Landing() {
               currency="€"
               period="/mois"
               features={[
-                "Site vitrine (3 pages)",
-                "IA basique : titres & slogans",
-                "Upload logo + choix de thème (3 templates)",
+                "Site vitrine ou portfolio (3 pages)",
+                "IA basique : titres & slogans personnalisés",
+                "Upload logo/photo + choix de thème (3 templates)",
                 "Export HTML (.zip) + hébergement monsite.webisium.io",
                 "Support email (48h)"
               ]}
@@ -195,9 +201,9 @@ export default function Landing() {
               features={[
                 "Tout Classic, plus :",
                 "Pages illimitées",
-                "IA avancée : textes longs + SEO suggestions",
-                "Formulaire de contact & galerie photo",
-                "Blog simple (CRUD articles)",
+                "IA avancée : textes longs + SEO personnalisé",
+                "Formulaires de contact & galeries photo",
+                "Blog personnel/professionnel (gestion articles)",
                 "Hébergement + domaine personnalisé (setup guidé)",
                 "Support prioritaire (<24h)"
               ]}
@@ -217,11 +223,11 @@ export default function Landing() {
               period="/mois"
               features={[
                 "Tout Medium, plus :",
-                "IA PRO : génération complète du site en 1 click (textes + images)",
+                "IA PRO : génération complète site/portfolio en 1 clic (textes + images)",
                 "Éditeur visual drag & drop illimité",
-                "E-commerce complet (produits, commandes, paiements Stripe)",
+                "E-commerce complet ou portfolio avancé (paiements Stripe)",
                 "Blog avancé avec génération IA + planification",
-                "Facturation automatique & PDF invoices",
+                "Facturation automatique & gestion professionnelle",
                 "Support chat en direct"
               ]}
               buttonText="Choisir ce pack"
@@ -240,7 +246,7 @@ export default function Landing() {
         <div className="container mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold mb-4" data-testid="testimonials-title">Ce que disent nos clients</h2>
-            <p className="text-muted-foreground">Découvrez comment Webisium a transformé leur présence en ligne.</p>
+            <p className="text-muted-foreground">Découvrez comment Webisium a donné vie à leurs projets web.</p>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
