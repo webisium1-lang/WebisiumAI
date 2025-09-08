@@ -44,12 +44,9 @@ export default function SiteCreation() {
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      handleError(new Error("Unauthorized"), {
-        customMessage: "Vous avez été déconnecté.",
-        redirectToLogin: true
-      });
+      setLocation('/'); // Redirect to landing page where they can login
     }
-  }, [isAuthenticated, authLoading, handleError]);
+  }, [isAuthenticated, authLoading, setLocation]);
 
   const createSiteMutation = useMutation({
     mutationFn: async (data: SiteGenerationForm) => {

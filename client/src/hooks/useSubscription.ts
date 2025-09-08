@@ -15,11 +15,15 @@ export function useSubscription() {
   const isMedium = currentPlan === "medium" && subscriptionStatus === "active"; 
   const isBig = currentPlan === "big" && subscriptionStatus === "active";
   
+  // Free trial support
+  const hasFreeUsages = (user?.freeUsagesLeft || 0) > 0;
+  const canUseFreeAI = !hasActiveSubscription && hasFreeUsages; // Essai gratuit
+  
   // AI capabilities by plan
-  const canUseBasicAI = isClassic || isMedium || isBig; // Titres & slogans
+  const canUseBasicAI = isClassic || isMedium || isBig || canUseFreeAI; // Titres & slogans + essai gratuit
   const canUseAdvancedAI = isMedium || isBig; // Textes longs & SEO
   const canUseProAI = isBig; // Génération complète site + images
-  const canUseAI = hasActiveSubscription;
+  const canUseAI = hasActiveSubscription || canUseFreeAI;
   
   // Feature capabilities
   const maxPages = isClassic ? 3 : (isMedium || isBig) ? -1 : 0; // -1 = unlimited
@@ -52,6 +56,9 @@ export function useSubscription() {
     canUseContactForms,
     canUseGallery,
     maxTemplates,
+    freeUsagesLeft: user?.freeUsagesLeft || 0,
+    canUseFreeAI,
+    hasFreeUsages,
   };
 
   return subscriptionDetails;
