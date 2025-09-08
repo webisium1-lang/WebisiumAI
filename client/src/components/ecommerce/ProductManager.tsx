@@ -22,7 +22,7 @@ import {
   Eye,
   Star,
   Tag,
-  Inventory
+  Box
 } from 'lucide-react';
 
 interface Product {
