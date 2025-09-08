@@ -22,7 +22,7 @@ import {
   Save,
   Bot
 } from "lucide-react";
-import type { Product, Site } from "@shared/schema";
+import type { Product, Site, Order } from "@shared/schema";
 
 interface ProductForm {
   name: string;
@@ -78,19 +78,19 @@ export default function ShopManager() {
     }
   }, [user, setLocation, toast]);
 
-  const { data: site, isLoading: siteLoading } = useQuery({
+  const { data: site, isLoading: siteLoading } = useQuery<Site>({
     queryKey: ["/api/sites", id],
     enabled: isAuthenticated && !!id,
     retry: false,
   });
 
-  const { data: products = [], isLoading: productsLoading } = useQuery({
+  const { data: products = [], isLoading: productsLoading } = useQuery<Product[]>({
     queryKey: ["/api/sites", id, "products"],
     enabled: isAuthenticated && !!id,
     retry: false,
   });
 
-  const { data: orders = [] } = useQuery({
+  const { data: orders = [] } = useQuery<Order[]>({
     queryKey: ["/api/sites", id, "orders"],
     enabled: isAuthenticated && !!id && activeTab === 'orders',
     retry: false,

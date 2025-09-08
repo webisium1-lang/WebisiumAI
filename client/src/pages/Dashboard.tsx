@@ -45,7 +45,7 @@ export default function Dashboard() {
     }
   }, [isAuthenticated, isLoading, toast]);
 
-  const { data: sites = [], isLoading: sitesLoading } = useQuery({
+  const { data: sites = [], isLoading: sitesLoading } = useQuery<Site[]>({
     queryKey: ["/api/sites"],
     enabled: isAuthenticated,
     retry: false,
