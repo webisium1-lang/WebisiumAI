@@ -808,8 +808,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ message: "WebSocket logs endpoint ready" });
   });
 
+  // ==========================================
+  // ROUTES ADMIN - GESTION PRIVILÈGES
+  // ==========================================
+
+  // Route pour activer automatiquement votre compte admin
+  app.post("/api/admin/activate", isAuthenticated, async (req, res) => {
+    try {
+      const currentUser = await storage.getUser(req.user!.id);
+      
+      if (!currentUser?.email) {
+        return res.status(400).json({ message: "Email utilisateur requis" });
+      }
+
+      // Vérifier si c'est votre email
+      if (currentUser.email.toLowerCase() === "webisium1@gmail.com") {
+        const updatedUser = await storage.updateUserStatusByEmail(currentUser.email, {
+          role: 'super_admin',
+          isUnlimited: true,
+          currentPlan: 'big',
+          subscriptionStatus: 'active',
+          freeUsagesLeft: 999999
+        });
+
+        if (updatedUser) {
+          console.log(`🔓 Privilèges administrateur activés pour ${currentUser.email}`);
+          res.json({ 
+            success: true, 
+            message: "Privilèges administrateur activés",
+            user: updatedUser
+          });
+        } else {
+          res.status(404).json({ message: "Utilisateur non trouvé" });
+        }
+      } else {
+        res.status(403).json({ message: "Accès refusé" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur activation admin: " + error.message });
+    }
+  });
+
+  // Route pour vérifier le statut administrateur
+  app.get("/api/admin/status", isAuthenticated, async (req, res) => {
+    try {
+      const user = await storage.getUser(req.user!.id);
+      
+      if (!user) {
+        return res.status(404).json({ message: "Utilisateur non trouvé" });
+      }
+
+      const adminStatus = {
+        isAdmin: user.role === 'admin' || user.role === 'super_admin',
+        isUnlimited: user.isUnlimited,
+        role: user.role,
+        currentPlan: user.currentPlan,
+        freeUsagesLeft: user.freeUsagesLeft,
+        email: user.email
+      };
+
+      res.json(adminStatus);
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur vérification admin: " + error.message });
+    }
+  });
+
+  // Route pour promouvoir un utilisateur (réservée aux super admins)
+  app.post("/api/admin/promote/:userId", isAuthenticated, async (req, res) => {
+    try {
+      const currentUser = await storage.getUser(req.user!.id);
+      
+      // Vérifier si l'utilisateur actuel est un super admin
+      if (!currentUser || currentUser.role !== 'super_admin') {
+        return res.status(403).json({ message: "Privilèges insuffisants" });
+      }
+
+      const { userId } = req.params;
+      const promotedUser = await storage.promoteToAdmin(userId);
+
+      console.log(`👑 Utilisateur ${promotedUser.email} promu administrateur par ${currentUser.email}`);
+      
+      res.json({ 
+        success: true, 
+        message: `Utilisateur promu administrateur`,
+        user: promotedUser
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur promotion: " + error.message });
+    }
+  });
+
+  // Route pour obtenir les limites utilisateur actuelles
+  app.get("/api/user/limits", isAuthenticated, async (req, res) => {
+    try {
+      const user = await storage.getUser(req.user!.id);
+      
+      if (!user) {
+        return res.status(404).json({ message: "Utilisateur non trouvé" });
+      }
+
+      const { getUserLimits } = await import('./utils/adminUtils');
+      const limits = getUserLimits(user);
+
+      res.json({
+        limits,
+        user: {
+          role: user.role,
+          isUnlimited: user.isUnlimited,
+          currentPlan: user.currentPlan,
+          freeUsagesLeft: user.freeUsagesLeft
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur limites: " + error.message });
+    }
+  });
+
   console.log('✅ Routes IA Adaptative enregistrées');
   console.log('🔧 Routes App Manager enregistrées');
+  console.log('👑 Routes Admin enregistrées');
 
   const httpServer = createServer(app);
   return httpServer;

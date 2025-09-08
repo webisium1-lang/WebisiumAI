@@ -37,6 +37,8 @@ export const users = pgTable("users", {
   stripeSubscriptionId: varchar("stripe_subscription_id"),
   currentPlan: varchar("current_plan").default("none"), // none, classic, medium, big
   subscriptionStatus: varchar("subscription_status").default("inactive"), // active, inactive, past_due, canceled
+  role: varchar("role").default("user"), // user, admin, super_admin
+  isUnlimited: boolean("is_unlimited").default(false), // Accès illimité pour comptes spéciaux
   freeUsagesLeft: integer("free_usages_left").default(3), // 3 essais gratuits pour nouveaux utilisateurs
   // Usage tracking for personalized recommendations
   aiGenerationsUsed: integer("ai_generations_used").default(0),
