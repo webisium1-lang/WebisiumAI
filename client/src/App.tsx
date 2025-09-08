@@ -10,6 +10,7 @@ import SiteCreation from "@/pages/SiteCreation";
 import SiteEditor from "@/pages/SiteEditor";
 import ShopManager from "@/pages/ShopManager";
 import Chat from "@/pages/Chat";
+import Subscribe from "@/pages/Subscribe";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -32,6 +33,7 @@ function Router() {
           <Route path="/" component={Dashboard} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/chat" component={Chat} />
+          <Route path="/subscribe/:planId" component={Subscribe} />
           <Route path="/create/choose-pack" component={SiteCreation} />
           <Route path="/create/generator/:siteId" component={SiteCreation} />
           <Route path="/site/:id/edit" component={SiteEditor} />
