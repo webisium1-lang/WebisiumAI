@@ -12,6 +12,11 @@ import { performanceOptimizer } from "./services/performance-optimizer";
 import { featureGenerator } from "./services/feature-generator";
 import { exclusiveContent } from "./services/exclusive-content";
 import { aiImageService } from "./services/ai-image";
+import { intelligentAI } from "./services/intelligent-ai";
+import { geminiService } from "./services/gemini";
+import { anthropicService } from "./services/anthropic";
+import { perplexityService } from "./services/perplexity";
+import { slackService } from "./services/slack";
 import { insertSiteSchema, insertProductSchema, insertBlogPostSchema, insertChatConversationSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -769,6 +774,147 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       console.error("Erreur marquage image:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ==========================================
+  // ROUTES IA INTELLIGENTE - MÉMOIRE + INTERNET
+  // ==========================================
+
+  // IA Intelligente avec mémoire et apprentissage
+  app.post("/api/ai/intelligent/generate", isAuthenticated, async (req, res) => {
+    try {
+      const { prompt, context } = req.body;
+      const userId = (req.user as any).id;
+      
+      if (!prompt) {
+        return res.status(400).json({ message: "Prompt requis" });
+      }
+
+      const result = await intelligentAI.generateIntelligentContent(userId, prompt, context);
+      
+      res.json({
+        success: true,
+        content: result,
+        timestamp: new Date()
+      });
+    } catch (error: any) {
+      console.error("Erreur IA intelligente:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Création automatique de site complet
+  app.post("/api/ai/create-complete-site", isAuthenticated, async (req, res) => {
+    try {
+      const { businessDescription } = req.body;
+      const userId = (req.user as any).id;
+      
+      if (!businessDescription) {
+        return res.status(400).json({ message: "Description du business requise" });
+      }
+
+      const result = await intelligentAI.createCompleteSite(userId, businessDescription);
+      
+      res.json({
+        success: true,
+        site: result.site,
+        analysis: result.analysis,
+        message: "Site créé automatiquement avec l'IA !"
+      });
+    } catch (error: any) {
+      console.error("Erreur création site auto:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Statistiques IA intelligente
+  app.get("/api/ai/intelligent/stats", isAuthenticated, async (req, res) => {
+    try {
+      const stats = await intelligentAI.getStats();
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Erreur stats IA:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Mémoire utilisateur
+  app.post("/api/ai/memory/:key", isAuthenticated, async (req, res) => {
+    try {
+      const { key } = req.params;
+      const { data } = req.body;
+      const userId = (req.user as any).id;
+      
+      await intelligentAI.saveMemory(userId, key, data);
+      
+      res.json({ success: true, message: "Mémoire sauvegardée" });
+    } catch (error: any) {
+      console.error("Erreur sauvegarde mémoire:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/ai/memory/:key", isAuthenticated, async (req, res) => {
+    try {
+      const { key } = req.params;
+      const userId = (req.user as any).id;
+      
+      const data = await intelligentAI.getMemory(userId, key);
+      
+      res.json({ success: true, data });
+    } catch (error: any) {
+      console.error("Erreur récupération mémoire:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Recherche internet temps réel
+  app.post("/api/ai/search", isAuthenticated, async (req, res) => {
+    try {
+      const { query, domain } = req.body;
+      
+      if (!query) {
+        return res.status(400).json({ message: "Requête de recherche requise" });
+      }
+
+      const available = await perplexityService.isAvailable();
+      if (!available) {
+        return res.status(503).json({ 
+          message: "Service de recherche non disponible - clé API Perplexity manquante" 
+        });
+      }
+
+      const results = await perplexityService.searchInternet(query, domain);
+      
+      res.json({
+        success: true,
+        query,
+        results,
+        source: "perplexity"
+      });
+    } catch (error: any) {
+      console.error("Erreur recherche internet:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Services externes disponibles
+  app.get("/api/ai/services", isAuthenticated, async (req, res) => {
+    try {
+      const services = {
+        openai: true, // Toujours disponible
+        gemini: await geminiService.isAvailable(),
+        anthropic: await anthropicService.isAvailable(),
+        perplexity: await perplexityService.isAvailable(),
+        slack: await slackService.isAvailable(),
+        intelligent: true
+      };
+      
+      res.json(services);
+    } catch (error: any) {
+      console.error("Erreur vérification services:", error);
       res.status(500).json({ message: error.message });
     }
   });
