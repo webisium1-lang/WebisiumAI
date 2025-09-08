@@ -37,36 +37,100 @@ app.use((req, res, next) => {
   next();
 });
 
-(async () => {
-  const server = await registerRoutes(app);
+// Enhanced startup with comprehensive error handling
+async function startServer() {
+  try {
+    log('Starting server initialization...');
+    
+    // Initialize routes and get HTTP server
+    const server = await registerRoutes(app);
+    log('Routes registered successfully');
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+    // Enhanced error handling middleware
+    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
+      
+      console.error('Application error:', {
+        status,
+        message,
+        stack: err.stack,
+        url: _req.url,
+        method: _req.method
+      });
 
-    res.status(status).json({ message });
-    throw err;
-  });
+      res.status(status).json({ message });
+    });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
+    // Setup Vite in development or serve static files in production
+    if (app.get("env") === "development") {
+      log('Setting up Vite for development...');
+      await setupVite(app, server);
+      log('Vite setup completed');
+    } else {
+      log('Setting up static file serving for production...');
+      serveStatic(app);
+      log('Static file serving configured');
+    }
+
+    // Parse and validate port
+    const port = parseInt(process.env.PORT || '5000', 10);
+    if (isNaN(port) || port < 1 || port > 65535) {
+      throw new Error(`Invalid port number: ${process.env.PORT}`);
+    }
+
+    // Start the server with error handling
+    return new Promise<void>((resolve, reject) => {
+      const serverInstance = server.listen({
+        port,
+        host: "0.0.0.0",
+        reusePort: true,
+      }, () => {
+        log(`Server successfully started on port ${port}`);
+        log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+        log(`Health check available at: http://localhost:${port}/health`);
+        resolve();
+      });
+
+      serverInstance.on('error', (error: any) => {
+        console.error('Server startup error:', error);
+        if (error.code === 'EADDRINUSE') {
+          reject(new Error(`Port ${port} is already in use. Please choose a different port.`));
+        } else {
+          reject(error);
+        }
+      });
+
+      // Graceful shutdown handling
+      const gracefulShutdown = (signal: string) => {
+        console.log(`Received ${signal}. Starting graceful shutdown...`);
+        serverInstance.close(() => {
+          console.log('Server closed successfully');
+          process.exit(0);
+        });
+      };
+
+      process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+      process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+    });
+  } catch (error) {
+    console.error('Fatal server initialization error:', error);
+    console.error('Stack trace:', error instanceof Error ? error.stack : 'No stack trace available');
+    
+    // Log additional debugging information
+    console.error('Environment variables:', {
+      NODE_ENV: process.env.NODE_ENV,
+      PORT: process.env.PORT,
+      DATABASE_URL: process.env.DATABASE_URL ? '[SET]' : '[NOT SET]'
+    });
+    
+    // Exit with error code
+    process.exit(1);
   }
+}
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-  });
-})();
+// Start the server
+startServer().catch((error) => {
+  console.error('Unhandled server startup error:', error);
+  process.exit(1);
+});

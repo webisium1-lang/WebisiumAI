@@ -8,7 +8,59 @@ import { pdfService } from "./services/pdf";
 import { insertSiteSchema, insertProductSchema, insertBlogPostSchema } from "@shared/schema";
 import { z } from "zod";
 
+// Environment validation function
+function validateEnvironment() {
+  const requiredEnvVars = {
+    NODE_ENV: process.env.NODE_ENV || 'development',
+    PORT: process.env.PORT || '5000',
+    DATABASE_URL: process.env.DATABASE_URL,
+  };
+
+  const missingVars = Object.entries(requiredEnvVars)
+    .filter(([key, value]) => !value && key !== 'NODE_ENV' && key !== 'PORT')
+    .map(([key]) => key);
+
+  if (missingVars.length > 0) {
+    console.error('Missing required environment variables:', missingVars);
+    throw new Error(`Missing required environment variables: ${missingVars.join(', ')}`);
+  }
+
+  console.log('Environment validation passed');
+  console.log('NODE_ENV:', requiredEnvVars.NODE_ENV);
+  console.log('PORT:', requiredEnvVars.PORT);
+  console.log('DATABASE_URL:', requiredEnvVars.DATABASE_URL ? '[SET]' : '[NOT SET]');
+  
+  return requiredEnvVars;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Validate environment variables
+  try {
+    validateEnvironment();
+  } catch (error) {
+    console.error('Environment validation failed:', error);
+    throw error;
+  }
+
+  // Health check endpoint
+  app.get('/health', (req, res) => {
+    res.status(200).json({
+      status: 'healthy',
+      timestamp: new Date().toISOString(),
+      environment: process.env.NODE_ENV || 'development',
+      uptime: process.uptime(),
+      version: process.env.npm_package_version || '1.0.0'
+    });
+  });
+
+  app.get('/api/health', (req, res) => {
+    res.status(200).json({
+      status: 'healthy',
+      api: 'ready',
+      timestamp: new Date().toISOString()
+    });
+  });
+
   // Auth middleware
   await setupAuth(app);
 
