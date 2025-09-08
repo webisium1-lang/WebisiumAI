@@ -24,7 +24,7 @@ import type { ChatConversation, ChatMessage } from "@shared/schema";
 
 export default function Chat() {
   const { user, isAuthenticated, isLoading } = useAuth();
-  const { canUseAI } = useSubscription();
+  const { canUseBasicAI, currentPlan } = useSubscription();
   const { toast } = useToast();
   const { handleError } = useErrorHandler();
   const queryClient = useQueryClient();
@@ -131,7 +131,7 @@ export default function Chat() {
   const handleSendMessage = () => {
     if (!messageInput.trim() || !selectedConversationId) return;
     
-    if (!canUseAI) {
+    if (!canUseBasicAI) {
       toast({
         title: "Abonnement requis",
         description: "Vous devez avoir un abonnement actif pour utiliser le chat IA.",
@@ -171,7 +171,7 @@ export default function Chat() {
               <MessageSquare className="w-5 h-5" />
               AI Assistant
             </h2>
-            {canUseAI ? (
+            {canUseBasicAI ? (
               <Button
                 onClick={() => createConversationMutation.mutate()}
                 disabled={createConversationMutation.isPending}
@@ -352,28 +352,37 @@ export default function Chat() {
 
             {/* Message Input */}
             <div className="p-4 border-t border-border bg-card">
-              {canUseAI ? (
-                <div className="flex gap-2">
-                  <Input
-                    value={messageInput}
-                    onChange={(e) => setMessageInput(e.target.value)}
-                    placeholder="Tapez votre message..."
-                    onKeyDown={handleKeyPress}
-                    disabled={sendMessageMutation.isPending}
-                    className="flex-1"
-                    data-testid="message-input"
-                  />
-                  <Button
-                    onClick={handleSendMessage}
-                    disabled={!messageInput.trim() || sendMessageMutation.isPending}
-                    data-testid="send-message-btn"
-                  >
-                    <Send className="w-4 h-4" />
-                  </Button>
+              {canUseBasicAI ? (
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    <Input
+                      value={messageInput}
+                      onChange={(e) => setMessageInput(e.target.value)}
+                      placeholder={`Tapez votre message... (Chat IA ${currentPlan === 'classic' ? 'Basique' : currentPlan === 'medium' ? 'Avancé' : 'PRO'})`}
+                      onKeyDown={handleKeyPress}
+                      disabled={sendMessageMutation.isPending}
+                      className="flex-1"
+                      data-testid="message-input"
+                    />
+                    <Button
+                      onClick={handleSendMessage}
+                      disabled={!messageInput.trim() || sendMessageMutation.isPending}
+                      data-testid="send-message-btn"
+                    >
+                      <Send className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground text-center">
+                    {currentPlan === 'classic' && '✨ Assistant IA pour questions simples'}
+                    {currentPlan === 'medium' && '🚀 Assistant IA avancé avec conseils SEO'}
+                    {currentPlan === 'big' && '🎯 Assistant IA PRO avec support prioritaire'}
+                  </p>
                 </div>
               ) : (
                 <div className="text-center">
-                  <SubscriptionGuard feature="Chat IA" />
+                  <SubscriptionGuard feature="Chat IA">
+                    <div></div>
+                  </SubscriptionGuard>
                 </div>
               )}
             </div>
@@ -387,7 +396,7 @@ export default function Chat() {
               <p className="text-muted-foreground mb-6 max-w-sm">
                 Select an existing conversation or create a new one to start chatting with our AI assistant.
               </p>
-              {canUseAI ? (
+              {canUseBasicAI ? (
                 <Button
                   onClick={() => createConversationMutation.mutate()}
                   disabled={createConversationMutation.isPending}

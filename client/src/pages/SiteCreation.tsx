@@ -27,7 +27,7 @@ export default function SiteCreation() {
   const { siteId } = useParams();
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { canUseAI } = useSubscription();
+  const { canUseProAI, canUseAdvancedAI, canUseBasicAI, currentPlan } = useSubscription();
   const { toast } = useToast();
   const { handleError } = useErrorHandler();
   const queryClient = useQueryClient();
@@ -219,7 +219,7 @@ export default function SiteCreation() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!canUseAI) {
+    if (!canUseBasicAI) {
       toast({
         title: "Abonnement requis",
         description: "Vous devez avoir un abonnement actif pour utiliser la génération IA.",
@@ -450,25 +450,34 @@ export default function SiteCreation() {
                   Annuler
                 </Button>
                 
-                {canUseAI ? (
-                  <Button
-                    type="submit"
-                    className="flex-1"
-                    disabled={createSiteMutation.isPending}
-                    data-testid="generate-site-button"
-                  >
-                    {createSiteMutation.isPending ? (
-                      <>
-                        <Loader className="w-4 h-4 mr-2 animate-spin" />
-                        Création...
-                      </>
-                    ) : (
-                      <>
-                        <Bot className="w-4 h-4 mr-2" />
-                        Générer mon site
-                      </>
-                    )}
-                  </Button>
+                {canUseBasicAI ? (
+                  <div className="flex-1 space-y-2">
+                    <Button
+                      type="submit"
+                      className="w-full"
+                      disabled={createSiteMutation.isPending}
+                      data-testid="generate-site-button"
+                    >
+                      {createSiteMutation.isPending ? (
+                        <>
+                          <Loader className="w-4 h-4 mr-2 animate-spin" />
+                          Création...
+                        </>
+                      ) : (
+                        <>
+                          <Bot className="w-4 h-4 mr-2" />
+                          {currentPlan === 'classic' ? 'Générer site (IA Basique)' :
+                           currentPlan === 'medium' ? 'Générer site (IA Avancée)' :
+                           'Générer site (IA PRO)'}
+                        </>
+                      )}
+                    </Button>
+                    <p className="text-xs text-muted-foreground text-center">
+                      {currentPlan === 'classic' && '✨ Titres et slogans automatiques'}
+                      {currentPlan === 'medium' && '🚀 Textes longs + SEO optimisé'}
+                      {currentPlan === 'big' && '🎯 Génération complète + images IA'}
+                    </p>
+                  </div>
                 ) : (
                   <div className="flex-1">
                     <SubscriptionGuard feature="Génération de site IA" showUpgradeCard={false}>

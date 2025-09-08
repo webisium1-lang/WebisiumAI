@@ -303,7 +303,7 @@ export default function Dashboard() {
                             data-testid={`shop-site-${site.id}`}
                           >
                             <Store className="w-4 h-4 mr-1" />
-                            Boutique
+                            E-commerce (PRO)
                           </Button>
                         )}
                         <Button

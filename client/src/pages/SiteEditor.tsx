@@ -55,7 +55,14 @@ export default function SiteEditor() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
-  const { canUseAI } = useSubscription();
+  const { 
+    canUseBasicAI, 
+    canUseAdvancedAI, 
+    canUseContactForms, 
+    canUseGallery, 
+    currentPlan,
+    maxPages 
+  } = useSubscription();
   const { toast } = useToast();
   const { handleError } = useErrorHandler();
   const queryClient = useQueryClient();
@@ -389,38 +396,75 @@ export default function SiteEditor() {
               Bouton
             </Button>
             
-            <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={() => addBlock('gallery')}
-              data-testid="add-gallery-block"
-            >
-              <Grid3X3 className="w-4 h-4 mr-2" />
-              Galerie
-            </Button>
+            {canUseGallery ? (
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => addBlock('gallery')}
+                data-testid="add-gallery-block"
+              >
+                <Grid3X3 className="w-4 h-4 mr-2" />
+                Galerie
+              </Button>
+            ) : (
+              <SubscriptionGuard feature="Galerie photo" showUpgradeCard={false}>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  disabled
+                  data-testid="add-gallery-disabled"
+                >
+                  <Grid3X3 className="w-4 h-4 mr-2" />
+                  Galerie (Medium+)
+                </Button>
+              </SubscriptionGuard>
+            )}
             
-            <Button
-              variant="outline"
-              className="w-full justify-start"
-              onClick={() => addBlock('form')}
-              data-testid="add-form-block"
-            >
-              <FileText className="w-4 h-4 mr-2" />
-              Formulaire
-            </Button>
+            {canUseContactForms ? (
+              <Button
+                variant="outline"
+                className="w-full justify-start"
+                onClick={() => addBlock('form')}
+                data-testid="add-form-block"
+              >
+                <FileText className="w-4 h-4 mr-2" />
+                Formulaire
+              </Button>
+            ) : (
+              <SubscriptionGuard feature="Formulaire de contact" showUpgradeCard={false}>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start"
+                  disabled
+                  data-testid="add-form-disabled"
+                >
+                  <FileText className="w-4 h-4 mr-2" />
+                  Formulaire (Medium+)
+                </Button>
+              </SubscriptionGuard>
+            )}
           </div>
           
           <div className="mt-6 pt-6 border-t border-border">
             <h4 className="font-medium mb-3">IA Assistant</h4>
-            {canUseAI ? (
-              <Button
-                onClick={() => setShowAIHelper(true)}
-                className="w-full bg-primary/10 border border-primary text-primary hover:bg-primary/20"
-                data-testid="ai-helper-button"
-              >
-                <Bot className="w-4 h-4 mr-2" />
-                Générer du contenu
-              </Button>
+            {canUseBasicAI ? (
+              <div className="space-y-2">
+                <Button
+                  onClick={() => setShowAIHelper(true)}
+                  className="w-full bg-primary/10 border border-primary text-primary hover:bg-primary/20"
+                  data-testid="ai-helper-button"
+                >
+                  <Bot className="w-4 h-4 mr-2" />
+                  {currentPlan === 'classic' ? 'IA Basique (Titres/Slogans)' : 
+                   currentPlan === 'medium' ? 'IA Avancée (Textes/SEO)' : 
+                   'IA PRO (Génération complète)'}
+                </Button>
+                {maxPages > 0 && siteContent.blocks.length >= maxPages && (
+                  <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded">
+                    ⚠️ Limite de {maxPages} pages atteinte (Plan {currentPlan})
+                  </p>
+                )}
+              </div>
             ) : (
               <SubscriptionGuard feature="Génération de contenu IA" showUpgradeCard={false}>
                 <Button
