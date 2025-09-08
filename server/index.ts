@@ -1,5 +1,5 @@
 import express, { type Request, Response, NextFunction } from "express";
-import * as bodyParser from "body-parser";
+import bodyParser from "body-parser";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
