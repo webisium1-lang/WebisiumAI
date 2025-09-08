@@ -5,7 +5,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { stripeService } from "./services/stripe";
 import { openaiService } from "./services/openai";
 import { pdfService } from "./services/pdf";
-import { insertSiteSchema, insertProductSchema, insertBlogPostSchema } from "@shared/schema";
+import { insertSiteSchema, insertProductSchema, insertBlogPostSchema, insertChatConversationSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
 // Environment validation function
@@ -242,6 +242,113 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error generating content:", error);
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Chat conversation routes
+  app.get('/api/chat/conversations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const conversations = await storage.getUserChatConversations(userId);
+      res.json(conversations);
+    } catch (error) {
+      console.error("Error fetching conversations:", error);
+      res.status(500).json({ message: "Failed to fetch conversations" });
+    }
+  });
+
+  app.post('/api/chat/conversations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const conversationData = insertChatConversationSchema.parse({ ...req.body, userId });
+      const conversation = await storage.createChatConversation(conversationData);
+      res.json(conversation);
+    } catch (error: any) {
+      console.error("Error creating conversation:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/chat/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const conversation = await storage.getChatConversation(id);
+      
+      if (!conversation || conversation.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+
+      const messages = await storage.getConversationMessages(id);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error fetching messages:", error);
+      res.status(500).json({ message: "Failed to fetch messages" });
+    }
+  });
+
+  app.post('/api/chat/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      const conversation = await storage.getChatConversation(id);
+      
+      if (!conversation || conversation.userId !== userId) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+
+      const { content } = req.body;
+      
+      // Create user message
+      const userMessageData = insertChatMessageSchema.parse({
+        conversationId: id,
+        role: 'user',
+        content
+      });
+      const userMessage = await storage.createChatMessage(userMessageData);
+
+      // Generate AI response
+      const aiContent = await openaiService.generateContent('chat', content, {
+        context: 'You are a helpful AI assistant for Webisium, a website creation platform. Help users with website creation, content generation, and general questions about web development and business.'
+      });
+
+      // Create AI response message
+      const aiMessageData = insertChatMessageSchema.parse({
+        conversationId: id,
+        role: 'assistant',
+        content: aiContent
+      });
+      const aiMessage = await storage.createChatMessage(aiMessageData);
+
+      // Update conversation title if it's the first message
+      if (!conversation.title) {
+        const title = content.substring(0, 50) + (content.length > 50 ? '...' : '');
+        await storage.updateChatConversation(id, { title });
+      }
+
+      res.json({
+        userMessage,
+        aiMessage
+      });
+    } catch (error: any) {
+      console.error("Error sending message:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete('/api/chat/conversations/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const conversation = await storage.getChatConversation(id);
+      
+      if (!conversation || conversation.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Conversation not found" });
+      }
+
+      await storage.deleteChatConversation(id);
+      res.json({ message: "Conversation deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting conversation:", error);
+      res.status(500).json({ message: "Failed to delete conversation" });
     }
   });
 
