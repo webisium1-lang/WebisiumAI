@@ -1,5 +1,6 @@
 import Stripe from "stripe";
 import { storage } from "../storage";
+import { stripeAutomation } from "./stripe-automation";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   console.warn('STRIPE_SECRET_KEY not found, using test key. Set STRIPE_SECRET_KEY for production.');
@@ -42,6 +43,15 @@ const PLANS: Record<string, PlanConfig> = {
     stripePriceId: process.env.STRIPE_PRICE_BIG,
   }
 };
+
+// Helper function to get price ID with fallback to automation
+async function getPriceIdForPlan(planId: string): Promise<string | null> {
+  const plan = PLANS[planId];
+  if (!plan) return null;
+  
+  // First try environment variable, then automation service
+  return plan.stripePriceId || stripeAutomation.getPriceId(planId as 'classic' | 'medium' | 'big');
+}
 
 class StripeService {
   async createSubscription(userId: string, planId: string) {
@@ -88,11 +98,14 @@ class StripeService {
         expand: ['latest_invoice.payment_intent'],
       };
 
-      // Use Stripe Price ID if available, otherwise create price on the fly
-      if (plan.stripePriceId) {
-        subscriptionData.items = [{ price: plan.stripePriceId }];
+      // Get price ID from automation or environment
+      const priceId = await getPriceIdForPlan(planId);
+      
+      if (priceId) {
+        subscriptionData.items = [{ price: priceId }];
       } else {
-        // Create price on the fly for demo purposes
+        // Last resort: create price on the fly
+        console.warn(`No price ID found for ${planId}, creating on-the-fly`);
         const price = await stripe.prices.create({
           unit_amount: plan.priceMonthly * 100, // Convert to cents
           currency: 'eur',
