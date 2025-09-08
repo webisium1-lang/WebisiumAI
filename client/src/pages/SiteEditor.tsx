@@ -87,7 +87,7 @@ export default function SiteEditor() {
     }
   }, [isAuthenticated, authLoading, toast]);
 
-  const { data: site, isLoading: siteLoading } = useQuery({
+  const { data: site, isLoading: siteLoading } = useQuery<Site>({
     queryKey: ["/api/sites", id],
     enabled: isAuthenticated && !!id,
     retry: false,
@@ -95,7 +95,7 @@ export default function SiteEditor() {
 
   useEffect(() => {
     if (site?.content) {
-      setSiteContent(site.content);
+      setSiteContent(site.content as SiteContent);
     } else if (site) {
       // Initialize with basic content structure
       setSiteContent({
