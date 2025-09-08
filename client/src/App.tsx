@@ -17,6 +17,7 @@ import AIMonitoring from "@/pages/AIMonitoring";
 import AppManager from "@/pages/AppManager";
 import AdminPanel from "@/pages/AdminPanel";
 import CanvaEditor from "@/pages/CanvaEditor";
+import IntelligentAssistant from "@/components/IntelligentAssistant";
 import NotFound from "@/pages/not-found";
 import CookiePolicy from "@/pages/legal/CookiePolicy";
 import TermsOfService from "@/pages/legal/TermsOfService";
@@ -57,6 +58,7 @@ function Router() {
           <Route path="/site/:id/canva" component={(params: any) => <CanvaEditor siteId={params.id} />} />
           <Route path="/site/:id/shop" component={ShopManager} />
           <Route path="/ai-monitoring" component={AIMonitoring} />
+          <Route path="/ai-assistant" component={IntelligentAssistant} />
           <Route path="/app-manager" component={AppManager} />
           <Route path="/admin" component={AdminPanel} />
         </>
