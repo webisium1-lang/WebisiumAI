@@ -1,6 +1,6 @@
 # Overview
 
-Webisium is an AI-powered SaaS platform for creating professional websites. The application offers tiered subscription plans (Classic €12/month, Medium €29/month, Big €69/month) with progressively advanced features including AI content generation, visual drag-and-drop editing, e-commerce capabilities, and automated billing. The platform uses OpenAI for content generation and Stripe for payment processing, targeting users who want to quickly build websites without technical expertise.
+Webisium is an AI-powered SaaS platform like Wix for creating professional websites. The platform now features a Wix-style interface where users describe their project and the AI generates a complete website instantly. Users can then modify their site in real-time using natural language commands or add extensions like contact forms, galleries, and e-commerce features. The application offers tiered subscription plans (Classic €12/month, Medium €29/month, Big €69/month) with progressively advanced features including AI content generation, live editing capabilities, and automated billing.
 
 # User Preferences
 
@@ -9,10 +9,22 @@ Preferred communication style: Simple, everyday language.
 # System Architecture
 
 ## Frontend Architecture
-The client uses React 18 with TypeScript, built with Vite for fast development and bundling. The application follows a component-based architecture with pages organized in `client/src/pages/` and reusable components in `client/src/components/`. Routing is handled by Wouter (lightweight alternative to React Router), and state management uses TanStack Query for server state and caching. The UI is built with Tailwind CSS and shadcn/ui components for consistent styling and accessibility.
+The client uses React 18 with TypeScript, built with Vite for fast development and bundling. The application follows a component-based architecture with pages organized in `client/src/pages/` and reusable components in `client/src/components/`. The new Wix-style interface includes:
+
+- **WixLikeHome.tsx**: Main landing page with AI site generator and business templates
+- **SiteBuilderEditor.tsx**: Complete site editing interface with live preview, AI modification tools, and extension management
+- **Intelligent UI**: Real-time modification tools that understand natural language commands
+
+Routing is handled by Wouter (lightweight alternative to React Router), and state management uses TanStack Query for server state and caching. The UI is built with Tailwind CSS and shadcn/ui components for consistent styling and accessibility.
 
 ## Backend Architecture
-The server uses Express.js with TypeScript, providing RESTful API endpoints for all application functionality. The architecture separates concerns with dedicated service layers for Stripe payments (`server/services/stripe.ts`), OpenAI integration (`server/services/openai.ts`), and PDF generation (`server/services/pdf.ts`). Authentication is handled through Replit's OpenID Connect integration, with session management using PostgreSQL-backed sessions.
+The server uses Express.js with TypeScript, providing RESTful API endpoints for all application functionality. The architecture includes new Wix-style services:
+
+- **Site Modifier Service** (`server/services/site-modifier.ts`): AI-powered site modification engine that understands natural language requests for content, style, and layout changes
+- **Extension System**: Pre-built extensions (contact forms, galleries, testimonials, e-commerce, etc.) that can be added instantly to any site
+- **Intelligent AI Routes**: `/api/ai/modify-site`, `/api/ai/add-extension` for real-time site modifications
+
+The system also includes dedicated service layers for Stripe payments, OpenAI integration, and PDF generation. Authentication is handled through Replit's OpenID Connect integration, with session management using PostgreSQL-backed sessions.
 
 ## Data Storage
 The application uses PostgreSQL with Drizzle ORM for type-safe database operations. The schema defines core entities including Users, Sites, Products, Orders, Invoices, and BlogPosts. The database design supports multi-tenancy with user-owned resources and proper foreign key relationships. Session storage is also PostgreSQL-based for authentication persistence.
@@ -26,7 +38,15 @@ Authentication is managed through Replit's OpenID Connect provider, eliminating 
 Stripe is integrated for subscription management and payment processing. The system handles webhooks for subscription status updates, supports multiple pricing tiers, and generates PDF invoices using PDFKit. Stripe Checkout is used for a secure payment flow.
 
 ## AI Integration
-OpenAI GPT integration provides content generation capabilities for websites, including titles, taglines, SEO content, and full site generation. The service includes fallback mock responses when API keys are not available for development.
+Advanced AI integration powers the Wix-style experience:
+
+- **Site Generation**: Complete website creation from business descriptions using OpenAI GPT
+- **Real-time Modifications**: Natural language processing for instant site changes ("change the color to blue", "add a contact form", "modify the header text")
+- **Extension Integration**: AI automatically integrates new features while maintaining design consistency
+- **Adaptive Learning**: Continuous improvement based on user interactions and preferences
+- **Multi-modal Support**: Text, design, and layout understanding for comprehensive site editing
+
+The system includes fallback mock responses when API keys are not available for development.
 
 ## UI Component Library
 shadcn/ui provides accessible, customizable React components built on Radix UI primitives. The design system uses CSS variables for theming and supports both light and dark modes.
