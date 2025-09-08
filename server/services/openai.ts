@@ -35,20 +35,21 @@ class OpenAIService {
     }
 
     try {
-      const prompt = `Créez le contenu complet d'un site web pour une entreprise avec les informations suivantes:
+      const prompt = `Créez le contenu complet d'un site web avec les informations suivantes:
       
-Nom de l'entreprise: ${params.businessName}
-Secteur: ${params.sector}
+Nom du projet: ${params.businessName}
+Type de projet: ${params.sector}
 Description: ${params.description}
 Palette de couleurs: ${params.colorPalette}
 
+Adaptez le contenu selon le type de projet (entreprise, portfolio personnel, blog, CV, etc.).
 Générez un contenu professionnel et optimisé SEO en français incluant:
-- Un titre principal accrocheur
-- Un slogan/tagline
+- Un titre principal accrocheur adapté au type de projet
+- Un slogan/tagline personnalisé
 - Un titre SEO optimisé
 - Une meta description SEO
-- Au moins 3 services/produits principaux
-- 3 pages principales (accueil, services, contact)
+- Au moins 3 sections/services/compétences principales selon le contexte
+- 3 pages principales adaptées au projet (ex: accueil/à-propos/contact pour portfolio, accueil/services/contact pour entreprise)
 
 Répondez uniquement en JSON avec cette structure exacte:
 {
@@ -65,7 +66,7 @@ Répondez uniquement en JSON avec cette structure exacte:
         messages: [
           {
             role: "system",
-            content: "You are a professional web content creator specializing in SEO-optimized French content for businesses. Always respond with valid JSON only."
+            content: "You are a professional web content creator specializing in SEO-optimized French content for all types of projects: businesses, personal portfolios, blogs, CVs, family events, hobbies, etc. Adapt your tone and content to match the project type. Always respond with valid JSON only."
           },
           {
             role: "user",

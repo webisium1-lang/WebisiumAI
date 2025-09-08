@@ -344,53 +344,59 @@ export default function SiteCreation() {
           <CardContent className="p-8">
             <div className="mb-8">
               <h2 className="text-2xl font-bold mb-2">Parlez-nous de votre projet</h2>
-              <p className="text-muted-foreground">Notre IA utilisera ces informations pour créer un site personnalisé.</p>
+              <p className="text-muted-foreground">Notre IA utilisera ces informations pour créer un site personnalisé - que ce soit pour votre entreprise, votre activité personnelle ou votre passion.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <Label htmlFor="businessName">Nom de l'entreprise *</Label>
+                <Label htmlFor="businessName">Nom de votre projet *</Label>
                 <Input
                   id="businessName"
                   value={form.businessName}
                   onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-                  placeholder="Ex: Boulangerie Martin"
+                  placeholder="Ex: Boulangerie Martin, Portfolio Sophie, Blog de Cuisine"
                   required
                   data-testid="input-business-name"
                 />
               </div>
 
               <div>
-                <Label htmlFor="sector">Secteur d'activité *</Label>
+                <Label htmlFor="sector">Type de projet *</Label>
                 <Select value={form.sector} onValueChange={(value) => setForm({ ...form, sector: value })}>
                   <SelectTrigger data-testid="select-sector">
-                    <SelectValue placeholder="Sélectionnez un secteur" />
+                    <SelectValue placeholder="Sélectionnez le type de projet" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="artisanat-alimentation">Artisanat & Alimentation</SelectItem>
-                    <SelectItem value="services-conseil">Services & Conseil</SelectItem>
-                    <SelectItem value="sante-bien-etre">Santé & Bien-être</SelectItem>
-                    <SelectItem value="commerce-retail">Commerce & Retail</SelectItem>
-                    <SelectItem value="creatif-artistique">Créatif & Artistique</SelectItem>
-                    <SelectItem value="technologie">Technologie</SelectItem>
-                    <SelectItem value="autre">Autre</SelectItem>
+                    <SelectItem value="artisanat-alimentation">🍞 Artisanat & Alimentation</SelectItem>
+                    <SelectItem value="services-conseil">💼 Services & Conseil</SelectItem>
+                    <SelectItem value="sante-bien-etre">🌿 Santé & Bien-être</SelectItem>
+                    <SelectItem value="commerce-retail">🛍️ Commerce & Retail</SelectItem>
+                    <SelectItem value="creatif-artistique">🎨 Créatif & Artistique</SelectItem>
+                    <SelectItem value="technologie">💻 Technologie</SelectItem>
+                    <SelectItem value="portfolio-personnel">👤 Portfolio Personnel</SelectItem>
+                    <SelectItem value="blog-personnel">📝 Blog Personnel</SelectItem>
+                    <SelectItem value="cv-professionnel">📄 CV Professionnel</SelectItem>
+                    <SelectItem value="evenement-famille">👨‍👩‍👧‍👦 Événement/Famille</SelectItem>
+                    <SelectItem value="association-ong">🤝 Association/ONG</SelectItem>
+                    <SelectItem value="passion-hobby">🎯 Passion/Hobby</SelectItem>
+                    <SelectItem value="autre">🔧 Autre</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div>
-                <Label htmlFor="description">Services / Produits *</Label>
+                <Label htmlFor="description">Description de votre projet *</Label>
                 <Textarea
                   id="description"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Donne quelques mots sur ton activité (ex: boulangerie artisanale, Lyon)"
+                  placeholder="Ex: boulangerie artisanale à Lyon, portfolio photographe mariage, blog cuisine familiale, CV développeur web"
                   rows={4}
                   required
                   data-testid="textarea-description"
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Décrivez en quelques phrases vos principales activités, produits ou services.
+                  Décrivez en quelques phrases votre projet : activité, services, passion, objectifs, etc.
                 </p>
               </div>
 
@@ -411,11 +417,14 @@ export default function SiteCreation() {
 
               <div>
                 <Label>Palette de couleurs</Label>
-                <div className="grid grid-cols-3 gap-3 mt-2">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-2">
                   {[
                     { id: 'professional', name: 'Professionnel', colors: ['bg-blue-500', 'bg-blue-300', 'bg-gray-100'] },
-                    { id: 'nature', name: 'Nature', colors: ['bg-green-500', 'bg-green-300', 'bg-gray-100'] },
-                    { id: 'creative', name: 'Créatif', colors: ['bg-purple-500', 'bg-purple-300', 'bg-gray-100'] }
+                    { id: 'nature', name: 'Nature/Zen', colors: ['bg-green-500', 'bg-green-300', 'bg-gray-100'] },
+                    { id: 'creative', name: 'Créatif/Artistique', colors: ['bg-purple-500', 'bg-purple-300', 'bg-gray-100'] },
+                    { id: 'warm', name: 'Chaleureux', colors: ['bg-orange-500', 'bg-orange-300', 'bg-gray-100'] },
+                    { id: 'elegant', name: 'Élégant', colors: ['bg-pink-500', 'bg-pink-300', 'bg-gray-100'] },
+                    { id: 'modern', name: 'Moderne', colors: ['bg-slate-500', 'bg-slate-300', 'bg-gray-100'] }
                   ].map((palette) => (
                     <button
                       key={palette.id}
