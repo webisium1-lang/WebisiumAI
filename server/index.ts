@@ -82,6 +82,25 @@ async function startServer() {
       console.warn('Could not start monitoring service:', error);
     }
 
+    // Auto-sync Stripe products and prices
+    try {
+      const { stripeAutomation } = await import('./services/stripe-automation');
+      await stripeAutomation.ensurePricesSync();
+      log('Stripe products synchronized');
+      
+      // Schedule periodic sync
+      setInterval(async () => {
+        try {
+          await stripeAutomation.scheduledSync();
+        } catch (error) {
+          console.warn('Scheduled Stripe sync failed:', error);
+        }
+      }, 60 * 60 * 1000); // Every hour
+      
+    } catch (error) {
+      console.warn('Could not sync Stripe prices:', error);
+    }
+
     // Parse and validate port
     const port = parseInt(process.env.PORT || '5000', 10);
     if (isNaN(port) || port < 1 || port > 65535) {
