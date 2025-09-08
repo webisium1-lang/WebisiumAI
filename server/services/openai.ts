@@ -151,14 +151,53 @@ Répondez uniquement en JSON avec cette structure exacte:
         cta: "Consultation Gratuite",
         socialProof: "💼 +500 entreprises transformées avec succès"
       },
-      'default': {
-        title: `${params.businessName} - Innovation & Excellence`,
-        tagline: "Votre vision, notre expertise",
+      'tech-numerique': {
+        title: `${params.businessName} - Innovation Tech de Demain`,
+        tagline: "🚀 IA · Cloud · Cybersécurité · Solutions Sur-Mesure",
+        hero: "Transformez votre vision en réalité digitale avec nos technologies de pointe. De l'IA aux solutions cloud, nous créons l'avenir numérique de votre entreprise.",
         services: [
-          { name: "Services premium", description: "Solutions haut de gamme adaptées à vos besoins." },
-          { name: "Support dédié", description: "Accompagnement personnalisé tout au long de votre projet." },
-          { name: "Innovation", description: "Technologies de pointe pour des résultats exceptionnels." }
-        ]
+          { name: "🤖 Développement IA", description: "Solutions d'intelligence artificielle personnalisées : chatbots, automation, machine learning. Augmentez votre productivité de 300%." },
+          { name: "☁️ Architecture Cloud", description: "Migration et optimisation cloud complète. Infrastructure scalable, sécurisée et performante. Réduction des coûts garantie." },
+          { name: "🛡️ Cybersécurité Pro", description: "Protection totale contre les menaces. Audit sécurité, formation équipes, monitoring 24/7. Conformité RGPD incluse." }
+        ],
+        cta: "Demo Personnalisée",
+        socialProof: "💼 +200 entreprises sécurisées et digitalisées"
+      },
+      'sante-bienetre': {
+        title: `${params.businessName} - Votre Transformation Bien-Être`,
+        tagline: "✨ Santé Holistique · Performance · Équilibre de Vie",
+        hero: "Redécouvrez votre vitalité avec nos méthodes innovantes alliant médecine traditionnelle et technologies modernes. Votre bien-être mérite l'excellence.",
+        services: [
+          { name: "🧬 Bilan Santé 360°", description: "Diagnostic complet avec analyses avancées, tests génétiques et plan personnalisé. Approche holistique corps-esprit unique." },
+          { name: "💪 Coaching Transformation", description: "Programme intensif sur-mesure : nutrition, fitness, mindfulness. Résultats visibles en 30 jours ou remboursé." },
+          { name: "🧘 Thérapies Intégratives", description: "Combinaison de médecines douces et technologies de pointe. Acupuncture laser, cryothérapie, biofeedback." }
+        ],
+        cta: "Bilan Gratuit",
+        socialProof: "💚 +10,000 vies transformées avec succès"
+      },
+      'immobilier': {
+        title: `${params.businessName} - Immobilier d'Exception`,
+        tagline: "🏠 Luxe · Investissement · Patrimoine · Expertise Unique",
+        hero: "Découvrez l'immobilier de prestige avec notre expertise reconnue. Des biens d'exception aux meilleurs investissements, nous réalisons vos rêves immobiliers.",
+        services: [
+          { name: "🏰 Biens d'Exception", description: "Sélection exclusive de propriétés de luxe : châteaux, penthouses, villas. Portfolio privé accessible uniquement à nos clients VIP." },
+          { name: "💰 Conseil Patrimonial", description: "Stratégies d'investissement personnalisées avec garantie de rentabilité. Optimisation fiscale et montages juridiques sur-mesure." },
+          { name: "🌐 Réseau International", description: "Accès exclusif aux marchés mondiaux premium. Partenariats avec les plus prestigieuses agences internationales." }
+        ],
+        cta: "Portfolio Exclusif",
+        socialProof: "📎 +2Mds€ de transactions réalisées"
+      },
+      'default': {
+        title: `${params.businessName} - Excellence & Innovation Absolue`,
+        tagline: "🚀 Votre Vision · Notre Expertise · Succès Garanti",
+        hero: "Transformez vos ambitions en réussites exceptionnelles avec notre approche unique. Innovation, excellence et résultats mesurables au cœur de notre engagement.",
+        services: [
+          { name: "✨ Solutions Premium+", description: "Services haut de gamme ultra-personnalisés avec garantie résultats. Approche holistique et innovation continue pour dépasser vos attentes." },
+          { name: "🎯 Accompagnement VIP", description: "Équipe d'experts dédiée exclusivement à votre succès. Suivi 24/7, conseils stratégiques et support prioritaire." },
+          { name: "⚡ Innovation Disruptive", description: "Technologies révolutionnaires et méthodes avant-gardistes. Longueur d'avance garantie sur vos concurrents." }
+        ],
+        cta: "Découvrir l'Excellence",
+        socialProof: "⭐ +5000 clients conquis dans 50+ pays"
       }
     };
 
@@ -168,23 +207,44 @@ Répondez uniquement en JSON avec cette structure exacte:
       title: template.title,
       tagline: template.tagline,
       seoTitle: `${params.businessName} | ${template.tagline}`,
-      seoDescription: `Découvrez ${params.businessName}, ${params.description}. ${template.tagline}.`,
+      seoDescription: `Découvrez ${params.businessName}, leader dans ${params.description}. Innovation, qualité et excellence au service de votre succès.`,
       services: template.services,
+      hero: template.hero || `Bienvenue chez ${params.businessName}, votre partenaire d'excellence.`,
+      cta: template.cta || "Commencer Maintenant",
+      socialProof: template.socialProof || "⭐ Clients satisfaits depuis 2020",
       pages: [
         {
           slug: "accueil",
-          title: "Accueil",
-          content: `Bienvenue chez ${params.businessName}. ${params.description}`
+          title: "🏠 Accueil",
+          content: `${template.hero || 'Bienvenue dans l\'univers de l\'excellence.'} Découvrez ${params.businessName}, ${params.description}.`,
+          features: [
+            "Expertise reconnue et certifiée",
+            "Solutions 100% personnalisées", 
+            "Support client exceptionnel",
+            "Résultats mesurables garantis"
+          ]
         },
         {
           slug: "services",
-          title: "Nos Services",
-          content: "Découvrez notre gamme complète de services professionnels."
+          title: "🛠️ Nos Services Premium",
+          content: "Découvrez notre gamme exclusive de services haut de gamme, conçus pour dépasser vos attentes et transformer vos objectifs en succès durables.",
+          benefits: [
+            "Approche sur-mesure unique",
+            "Technologies de pointe",
+            "Suivi personnalisé continu",
+            "Garantie satisfaction totale"
+          ]
         },
         {
           slug: "contact",
-          title: "Contact",
-          content: `Contactez ${params.businessName} pour plus d'informations sur nos services.`
+          title: "📞 Contactez-Nous",
+          content: `Prêt à transformer votre vision en réalité ? Échangeons sur vos projets et découvrez comment ${params.businessName} peut vous accompagner vers l'excellence.`,
+          contactInfo: {
+            phone: "01 23 45 67 89",
+            email: "contact@entreprise.fr",
+            address: "123 Avenue de l'Innovation, 75001 Paris",
+            hours: "Lundi - Vendredi : 9h - 19h"
+          }
         }
       ]
     };
