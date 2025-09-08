@@ -49,6 +49,17 @@ export const users = pgTable("users", {
   chatInteractions: integer("chat_interactions").default(0),
   lastActiveAt: timestamp("last_active_at").defaultNow(),
   featuresUsed: text("features_used").array().default([]), // Array of feature names used
+  
+  // SYSTÈME TOKENS IMAGES IA
+  imageTokensUsed: integer("image_tokens_used").default(0),
+  imageTokensLimit: integer("image_tokens_limit").default(10), // Classic: 10, Medium: 50, Big: illimité
+  lastImageTokenReset: timestamp("last_image_token_reset").defaultNow(),
+  
+  // IA INTELLIGENTE AVEC MÉMOIRE
+  aiMemory: text("ai_memory"), // JSON - conversations et préférences
+  aiLearningData: text("ai_learning_data"), // JSON - données d'apprentissage
+  aiPersonality: varchar("ai_personality").default("helpful"), // Style IA personnalisé
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -147,6 +158,21 @@ export const chatMessages = pgTable("chat_messages", {
   conversationId: varchar("conversation_id").notNull().references(() => chatConversations.id, { onDelete: "cascade" }),
   role: varchar("role").notNull(), // 'user' or 'assistant'
   content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// TABLE IMAGES IA GÉNÉRÉES - SYSTÈME TOKEN
+export const generatedImages = pgTable("generated_images", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  siteId: varchar("site_id").references(() => sites.id, { onDelete: "cascade" }),
+  prompt: text("prompt").notNull(), // Prompt utilisé pour générer l'image
+  imageUrl: varchar("image_url").notNull(), // URL de l'image stockée
+  tokensUsed: integer("tokens_used").default(1), // Tokens consommés (1 par défaut)
+  imageStyle: varchar("image_style").default("realistic"), // Style: realistic, artistic, cartoon, etc.
+  dimensions: varchar("dimensions").default("1024x1024"), // Dimensions de l'image
+  model: varchar("model").default("dall-e-3"), // Modèle utilisé
+  isUsedInSite: boolean("is_used_in_site").default(false), // Si utilisée dans un site
   createdAt: timestamp("created_at").defaultNow(),
 });
 
