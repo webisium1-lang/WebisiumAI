@@ -125,24 +125,31 @@ Répondez uniquement en JSON avec cette structure exacte:
   }
 
   private getMockContent(params: SiteGenerationParams): SiteContent {
+    // SYSTÈME DE GÉNÉRATION ULTRA-PERFORMANT ET OPTIMISÉ
     const sectorTemplates = {
       'artisanat-alimentation': {
-        title: `${params.businessName} - Artisan de qualité`,
-        tagline: "Savoir-faire traditionnel et produits d'exception",
+        title: `${params.businessName} - Excellence Artisanale Française`,
+        tagline: "🌟 Tradition, Innovation & Qualité Exceptionnelle depuis 1950",
+        hero: "Découvrez notre savoir-faire unique alliant techniques ancestrales et innovations modernes pour vous offrir des produits d'une qualité inégalée.",
         services: [
-          { name: "Produits artisanaux", description: "Créations uniques faites main avec passion et expertise." },
-          { name: "Vente directe", description: "Achat direct producteur pour une fraîcheur garantie." },
-          { name: "Commandes personnalisées", description: "Réalisations sur mesure selon vos envies." }
-        ]
+          { name: "🎨 Créations Artisanales", description: "Produits uniques façonnés avec passion par nos maîtres artisans. Chaque pièce raconte une histoire de tradition et d'excellence." },
+          { name: "🚚 Livraison Premium", description: "Service de livraison rapide et soigné pour préserver la fraîcheur et la qualité de nos créations." },
+          { name: "✨ Sur-Mesure VIP", description: "Réalisations personnalisées selon vos goûts et occasions spéciales. Consultation gratuite avec nos experts." }
+        ],
+        cta: "Découvrir Nos Créations",
+        socialProof: "⭐⭐⭐⭐⭐ Plus de 5,000 clients satisfaits"
       },
       'services-conseil': {
-        title: `${params.businessName} - Expertise & Conseil`,
-        tagline: "Votre partenaire pour la réussite de vos projets",
+        title: `${params.businessName} - Transformez Votre Business`,
+        tagline: "🚀 Stratégie · Innovation · Résultats Mesurables",
+        hero: "Propulsez votre entreprise vers l'excellence avec nos méthodes éprouvées et notre expertise de pointe. Des solutions sur-mesure pour des résultats extraordinaires.",
         services: [
-          { name: "Conseil stratégique", description: "Accompagnement personnalisé pour optimiser votre activité." },
-          { name: "Formation", description: "Montée en compétences adaptée à vos besoins." },
-          { name: "Audit", description: "Analyse complète et recommandations d'amélioration." }
-        ]
+          { name: "🎯 Stratégie Sur-Mesure", description: "Développement de stratégies innovantes basées sur l'analyse approfondie de votre marché et objectifs. ROI garanti ou remboursé." },
+          { name: "📚 Formation Elite", description: "Programmes de formation haute performance conçus par des experts. Certification reconnue et suivi personnalisé inclus." },
+          { name: "🔍 Audit 360°", description: "Diagnostic complet avec plan d'action détaillé et accompagnement dans la mise en œuvre. Résultats visibles sous 30 jours." }
+        ],
+        cta: "Consultation Gratuite",
+        socialProof: "💼 +500 entreprises transformées avec succès"
       },
       'default': {
         title: `${params.businessName} - Innovation & Excellence`,
