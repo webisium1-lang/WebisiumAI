@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Crown, Zap } from "lucide-react";
 
 interface SubscriptionGuardProps {
@@ -16,10 +17,21 @@ export function SubscriptionGuard({
   feature, 
   showUpgradeCard = true 
 }: SubscriptionGuardProps) {
-  const { canUseAI, currentPlan } = useSubscription();
+  const { canUseAI, currentPlan, canUseFreeAI, freeUsagesLeft } = useSubscription();
 
   if (canUseAI) {
-    return <>{children}</>;
+    return (
+      <>
+        {canUseFreeAI && (
+          <div className="mb-4">
+            <Badge variant="secondary" className="bg-blue-100 text-blue-800 border-blue-300">
+              🎁 Essai gratuit : {freeUsagesLeft} utilisation{freeUsagesLeft > 1 ? 's' : ''} restante{freeUsagesLeft > 1 ? 's' : ''}
+            </Badge>
+          </div>
+        )}
+        {children}
+      </>
+    );
   }
 
   if (!showUpgradeCard) {
@@ -38,8 +50,11 @@ export function SubscriptionGuard({
       </CardHeader>
       <CardContent className="text-center space-y-4">
         <p className="text-muted-foreground">
-          Débloquez toutes les fonctionnalités IA et créez des sites web professionnels 
-          sans limites avec un abonnement Webisium.
+          {freeUsagesLeft === 0 ? (
+            "Vos essais gratuits sont épuisés. Souscrivez pour continuer à utiliser l'IA et créer des sites web professionnels sans limites."
+          ) : (
+            "Débloquez toutes les fonctionnalités IA et créez des sites web professionnels sans limites avec un abonnement Webisium."
+          )}
         </p>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">

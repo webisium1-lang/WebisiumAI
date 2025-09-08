@@ -13,18 +13,27 @@ export async function requireActiveSubscription(req: any, res: Response, next: N
       return res.status(404).json({ message: "User not found" });
     }
 
-    // Check if user has an active subscription
+    // Check if user has an active subscription or free usages left
     const hasActiveSubscription = 
       user.currentPlan !== "none" && 
       user.subscriptionStatus === "active";
+      
+    const hasFreeUsages = (user.freeUsagesLeft || 0) > 0;
 
-    if (!hasActiveSubscription) {
+    if (!hasActiveSubscription && !hasFreeUsages) {
       return res.status(403).json({ 
         message: "Active subscription required",
         code: "SUBSCRIPTION_REQUIRED",
         currentPlan: user.currentPlan,
-        subscriptionStatus: user.subscriptionStatus
+        subscriptionStatus: user.subscriptionStatus,
+        freeUsagesLeft: user.freeUsagesLeft || 0
       });
+    }
+
+    // If using free trial, decrement usage count
+    if (!hasActiveSubscription && hasFreeUsages) {
+      await storage.decrementFreeUsage(userId);
+      req.isFreeTrial = true; // Flag for later use
     }
 
     next();

@@ -148,6 +148,20 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async decrementFreeUsage(userId: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({ 
+        freeUsagesLeft: sql`GREATEST(0, COALESCE(${users.freeUsagesLeft}, 3) - 1)`,
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    if (!user) throw new Error("User not found");
+    return user;
+  }
+
   // Site operations
   async createSite(siteData: InsertSite): Promise<Site> {
     const [site] = await db
