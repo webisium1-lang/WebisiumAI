@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { requireActiveSubscription } from "./middleware/subscriptionCheck";
 import { stripeService } from "./services/stripe";
 import { openaiService } from "./services/openai";
 import { pdfService } from "./services/pdf";
@@ -215,7 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // AI generation routes
-  app.post('/api/ai/generate-site', isAuthenticated, async (req: any, res) => {
+  app.post('/api/ai/generate-site', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { businessName, sector, description, colorPalette } = req.body;
       
@@ -233,7 +234,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/ai/generate-content', isAuthenticated, async (req: any, res) => {
+  app.post('/api/ai/generate-content', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { type, prompt, options = {} } = req.body;
       
@@ -286,7 +287,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/chat/conversations/:id/messages', isAuthenticated, async (req: any, res) => {
+  app.post('/api/chat/conversations/:id/messages', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { id } = req.params;
       const userId = req.user.claims.sub;
