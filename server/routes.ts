@@ -11,6 +11,7 @@ import { adaptiveAI } from "./services/adaptive-ai";
 import { performanceOptimizer } from "./services/performance-optimizer";
 import { featureGenerator } from "./services/feature-generator";
 import { exclusiveContent } from "./services/exclusive-content";
+import { aiImageService } from "./services/ai-image";
 import { insertSiteSchema, insertProductSchema, insertBlogPostSchema, insertChatConversationSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -664,6 +665,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur contenu exclusif: " + error.message });
+    }
+  });
+
+  // ==========================================
+  // ROUTES GÉNÉRATION IMAGES IA - SYSTÈME TOKENS
+  // ==========================================
+
+  // Génération d'image IA avec DALL-E
+  app.post("/api/ai/generate-image", isAuthenticated, async (req, res) => {
+    try {
+      const { prompt, siteId, style, dimensions, quality } = req.body;
+      const userId = req.user!.id;
+      
+      if (!prompt || prompt.trim().length === 0) {
+        return res.status(400).json({ message: "Prompt requis pour la génération d'image" });
+      }
+
+      // Générer l'image avec le service IA
+      const result = await aiImageService.generateImage({
+        prompt: prompt.trim(),
+        userId,
+        siteId,
+        style: style || 'realistic',
+        dimensions: dimensions || '1024x1024',
+        quality: quality || 'standard'
+      });
+
+      res.json({
+        success: true,
+        image: result,
+        message: "Image générée avec succès"
+      });
+
+    } catch (error: any) {
+      console.error("Erreur génération image IA:", error);
+      res.status(500).json({ 
+        success: false,
+        message: error.message || "Erreur lors de la génération d'image"
+      });
+    }
+  });
+
+  // Statistiques et limites utilisateur
+  app.get("/api/user/limits", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      const stats = await aiImageService.getUserImageStats(userId);
+      
+      res.json(stats);
+    } catch (error: any) {
+      console.error("Erreur récupération limites:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Historique des images générées
+  app.get("/api/ai/images", isAuthenticated, async (req, res) => {
+    try {
+      const userId = req.user!.id;
+      const images = await storage.getUserGeneratedImages(userId);
+      
+      res.json({
+        images,
+        total: images.length
+      });
+    } catch (error: any) {
+      console.error("Erreur historique images:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Supprimer une image générée
+  app.delete("/api/ai/images/:imageId", isAuthenticated, async (req, res) => {
+    try {
+      const { imageId } = req.params;
+      const userId = req.user!.id;
+      
+      await aiImageService.deleteGeneratedImage(imageId, userId);
+      
+      res.json({ 
+        success: true, 
+        message: "Image supprimée avec succès" 
+      });
+    } catch (error: any) {
+      console.error("Erreur suppression image:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Marquer une image comme utilisée dans un site
+  app.post("/api/ai/images/:imageId/use", isAuthenticated, async (req, res) => {
+    try {
+      const { imageId } = req.params;
+      const { siteId } = req.body;
+      const userId = req.user!.id;
+      
+      await aiImageService.markImageAsUsed(imageId, siteId, userId);
+      
+      res.json({ 
+        success: true, 
+        message: "Image marquée comme utilisée" 
+      });
+    } catch (error: any) {
+      console.error("Erreur marquage image:", error);
+      res.status(500).json({ message: error.message });
     }
   });
 
