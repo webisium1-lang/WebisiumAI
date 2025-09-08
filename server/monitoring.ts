@@ -53,8 +53,8 @@ class MonitoringService {
   private async checkDatabase(): Promise<boolean> {
     try {
       const { storage } = await import('./storage');
-      // Try a simple database operation - check if we can query users table
-      const testQuery = await storage.getAllUsers();
+      // Try a simple database operation - get a user to test connection
+      await storage.getUser('health-check');
       return true;
     } catch {
       return false;
