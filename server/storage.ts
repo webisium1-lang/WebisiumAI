@@ -5,6 +5,8 @@ import {
   orders,
   invoices,
   blogPosts,
+  chatConversations,
+  chatMessages,
   type User,
   type UpsertUser,
   type Site,
@@ -17,6 +19,10 @@ import {
   type InsertInvoice,
   type BlogPost,
   type InsertBlogPost,
+  type ChatConversation,
+  type InsertChatConversation,
+  type ChatMessage,
+  type InsertChatMessage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -63,6 +69,18 @@ export interface IStorage {
   updateBlogPost(id: string, updates: Partial<InsertBlogPost>): Promise<BlogPost>;
   deleteBlogPost(id: string): Promise<void>;
   publishBlogPost(id: string): Promise<BlogPost>;
+
+  // Chat operations
+  createChatConversation(conversation: InsertChatConversation): Promise<ChatConversation>;
+  getChatConversation(id: string): Promise<ChatConversation | undefined>;
+  getUserChatConversations(userId: string): Promise<ChatConversation[]>;
+  updateChatConversation(id: string, updates: Partial<InsertChatConversation>): Promise<ChatConversation>;
+  deleteChatConversation(id: string): Promise<void>;
+  
+  createChatMessage(message: InsertChatMessage): Promise<ChatMessage>;
+  getChatMessage(id: string): Promise<ChatMessage | undefined>;
+  getConversationMessages(conversationId: string): Promise<ChatMessage[]>;
+  deleteChatMessage(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -315,6 +333,60 @@ export class DatabaseStorage implements IStorage {
     
     if (!post) throw new Error("Blog post not found");
     return post;
+  }
+
+  // Chat operations
+  async createChatConversation(conversationData: InsertChatConversation): Promise<ChatConversation> {
+    const [conversation] = await db
+      .insert(chatConversations)
+      .values(conversationData)
+      .returning();
+    return conversation;
+  }
+
+  async getChatConversation(id: string): Promise<ChatConversation | undefined> {
+    const [conversation] = await db.select().from(chatConversations).where(eq(chatConversations.id, id));
+    return conversation || undefined;
+  }
+
+  async getUserChatConversations(userId: string): Promise<ChatConversation[]> {
+    return await db.select().from(chatConversations).where(eq(chatConversations.userId, userId));
+  }
+
+  async updateChatConversation(id: string, updates: Partial<InsertChatConversation>): Promise<ChatConversation> {
+    const [conversation] = await db
+      .update(chatConversations)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(chatConversations.id, id))
+      .returning();
+    
+    if (!conversation) throw new Error("Chat conversation not found");
+    return conversation;
+  }
+
+  async deleteChatConversation(id: string): Promise<void> {
+    await db.delete(chatConversations).where(eq(chatConversations.id, id));
+  }
+
+  async createChatMessage(messageData: InsertChatMessage): Promise<ChatMessage> {
+    const [message] = await db
+      .insert(chatMessages)
+      .values(messageData)
+      .returning();
+    return message;
+  }
+
+  async getChatMessage(id: string): Promise<ChatMessage | undefined> {
+    const [message] = await db.select().from(chatMessages).where(eq(chatMessages.id, id));
+    return message || undefined;
+  }
+
+  async getConversationMessages(conversationId: string): Promise<ChatMessage[]> {
+    return await db.select().from(chatMessages).where(eq(chatMessages.conversationId, conversationId));
+  }
+
+  async deleteChatMessage(id: string): Promise<void> {
+    await db.delete(chatMessages).where(eq(chatMessages.id, id));
   }
 }
 
