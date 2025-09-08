@@ -38,6 +38,15 @@ export const users = pgTable("users", {
   currentPlan: varchar("current_plan").default("none"), // none, classic, medium, big
   subscriptionStatus: varchar("subscription_status").default("inactive"), // active, inactive, past_due, canceled
   freeUsagesLeft: integer("free_usages_left").default(3), // 3 essais gratuits pour nouveaux utilisateurs
+  // Usage tracking for personalized recommendations
+  aiGenerationsUsed: integer("ai_generations_used").default(0),
+  sitesCreated: integer("sites_created").default(0),
+  pagesCreated: integer("pages_created").default(0),
+  blogPostsCreated: integer("blog_posts_created").default(0),
+  productsCreated: integer("products_created").default(0),
+  chatInteractions: integer("chat_interactions").default(0),
+  lastActiveAt: timestamp("last_active_at").defaultNow(),
+  featuresUsed: text("features_used").array().default([]), // Array of feature names used
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

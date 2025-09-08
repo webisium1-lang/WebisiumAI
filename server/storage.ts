@@ -162,6 +162,49 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async trackUserAction(userId: string, action: string, feature?: string): Promise<User> {
+    const updateFields: any = { 
+      lastActiveAt: new Date(),
+      updatedAt: new Date() 
+    };
+
+    // Increment specific counters based on action
+    switch (action) {
+      case 'ai_generation':
+        updateFields.aiGenerationsUsed = sql`COALESCE(${users.aiGenerationsUsed}, 0) + 1`;
+        break;
+      case 'site_created':
+        updateFields.sitesCreated = sql`COALESCE(${users.sitesCreated}, 0) + 1`;
+        break;
+      case 'page_created':
+        updateFields.pagesCreated = sql`COALESCE(${users.pagesCreated}, 0) + 1`;
+        break;
+      case 'blog_post_created':
+        updateFields.blogPostsCreated = sql`COALESCE(${users.blogPostsCreated}, 0) + 1`;
+        break;
+      case 'product_created':
+        updateFields.productsCreated = sql`COALESCE(${users.productsCreated}, 0) + 1`;
+        break;
+      case 'chat_interaction':
+        updateFields.chatInteractions = sql`COALESCE(${users.chatInteractions}, 0) + 1`;
+        break;
+    }
+
+    // Add feature to featuresUsed array if provided
+    if (feature) {
+      updateFields.featuresUsed = sql`COALESCE(${users.featuresUsed}, ARRAY[]::text[]) || ARRAY[${feature}]`;
+    }
+
+    const [user] = await db
+      .update(users)
+      .set(updateFields)
+      .where(eq(users.id, userId))
+      .returning();
+    
+    if (!user) throw new Error("User not found");
+    return user;
+  }
+
   // Site operations
   async createSite(siteData: InsertSite): Promise<Site> {
     const [site] = await db
