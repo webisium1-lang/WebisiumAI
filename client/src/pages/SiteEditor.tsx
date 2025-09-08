@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { useParams, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useToast } from "@/hooks/use-toast";
 import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { apiRequest } from "@/lib/queryClient";
@@ -27,6 +28,7 @@ import {
   Move
 } from "lucide-react";
 import SitePreview from "@/components/SitePreview";
+import { SubscriptionGuard } from "@/components/SubscriptionGuard";
 import type { Site } from "@shared/schema";
 
 interface ContentBlock {
@@ -53,6 +55,7 @@ export default function SiteEditor() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { canUseAI } = useSubscription();
   const { toast } = useToast();
   const { handleError } = useErrorHandler();
   const queryClient = useQueryClient();
@@ -179,6 +182,15 @@ export default function SiteEditor() {
       });
     },
     onError: (error) => {
+      // Check if it's a subscription error
+      if (error?.message?.includes('403') || error?.message?.includes('SUBSCRIPTION_REQUIRED')) {
+        toast({
+          title: "Abonnement requis",
+          description: "Vous devez avoir un abonnement actif pour utiliser l'IA.",
+          variant: "destructive",
+        });
+        return;
+      }
       handleError(error, {
         customMessage: "La génération de contenu a échoué."
       });
@@ -400,14 +412,27 @@ export default function SiteEditor() {
           
           <div className="mt-6 pt-6 border-t border-border">
             <h4 className="font-medium mb-3">IA Assistant</h4>
-            <Button
-              onClick={() => setShowAIHelper(true)}
-              className="w-full bg-primary/10 border border-primary text-primary hover:bg-primary/20"
-              data-testid="ai-helper-button"
-            >
-              <Bot className="w-4 h-4 mr-2" />
-              Générer du contenu
-            </Button>
+            {canUseAI ? (
+              <Button
+                onClick={() => setShowAIHelper(true)}
+                className="w-full bg-primary/10 border border-primary text-primary hover:bg-primary/20"
+                data-testid="ai-helper-button"
+              >
+                <Bot className="w-4 h-4 mr-2" />
+                Générer du contenu
+              </Button>
+            ) : (
+              <SubscriptionGuard feature="Génération de contenu IA" showUpgradeCard={false}>
+                <Button
+                  disabled
+                  className="w-full"
+                  data-testid="ai-helper-disabled"
+                >
+                  <Bot className="w-4 h-4 mr-2" />
+                  Générer du contenu (Premium)
+                </Button>
+              </SubscriptionGuard>
+            )}
           </div>
         </div>
       </div>

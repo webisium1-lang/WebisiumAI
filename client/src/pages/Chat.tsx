@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,28 +19,26 @@ import {
   MessageCircle,
   Sparkles
 } from "lucide-react";
+import { SubscriptionGuard } from "@/components/SubscriptionGuard";
 import type { ChatConversation, ChatMessage } from "@shared/schema";
 
 export default function Chat() {
   const { user, isAuthenticated, isLoading } = useAuth();
+  const { canUseAI } = useSubscription();
   const { toast } = useToast();
+  const { handleError } = useErrorHandler();
   const queryClient = useQueryClient();
   const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState("");
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
+      handleError(new Error("Unauthorized"), {
+        customMessage: "Vous avez été déconnecté.",
+        redirectToLogin: true
       });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
     }
-  }, [isAuthenticated, isLoading, toast]);
+  }, [isAuthenticated, isLoading, handleError]);
 
   // Fetch conversations
   const { data: conversations = [], isLoading: conversationsLoading } = useQuery<ChatConversation[]>({
@@ -72,21 +71,8 @@ export default function Chat() {
       });
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to create conversation.",
-        variant: "destructive",
+      handleError(error, {
+        customMessage: "Impossible de créer une nouvelle conversation."
       });
     },
   });
@@ -105,21 +91,17 @@ export default function Chat() {
       setMessageInput("");
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
+      // Check if it's a subscription error
+      if (error?.message?.includes('403') || error?.message?.includes('SUBSCRIPTION_REQUIRED')) {
         toast({
-          title: "Unauthorized", 
-          description: "You are logged out. Logging in again...",
+          title: "Abonnement requis",
+          description: "Vous devez avoir un abonnement actif pour utiliser le chat IA.",
           variant: "destructive",
         });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
         return;
       }
-      toast({
-        title: "Error",
-        description: "Failed to send message.",
-        variant: "destructive",
+      handleError(error, {
+        customMessage: "Impossible d'envoyer le message."
       });
     },
   });
@@ -140,27 +122,23 @@ export default function Chat() {
       });
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Error",
-        description: "Failed to delete conversation.",
-        variant: "destructive",
+      handleError(error, {
+        customMessage: "Impossible de supprimer la conversation."
       });
     },
   });
 
   const handleSendMessage = () => {
     if (!messageInput.trim() || !selectedConversationId) return;
+    
+    if (!canUseAI) {
+      toast({
+        title: "Abonnement requis",
+        description: "Vous devez avoir un abonnement actif pour utiliser le chat IA.",
+        variant: "destructive",
+      });
+      return;
+    }
     
     sendMessageMutation.mutate({
       conversationId: selectedConversationId,
@@ -193,14 +171,26 @@ export default function Chat() {
               <MessageSquare className="w-5 h-5" />
               AI Assistant
             </h2>
-            <Button
-              onClick={() => createConversationMutation.mutate()}
-              disabled={createConversationMutation.isPending}
-              size="sm"
-              data-testid="new-conversation-btn"
-            >
-              <Plus className="w-4 h-4" />
-            </Button>
+            {canUseAI ? (
+              <Button
+                onClick={() => createConversationMutation.mutate()}
+                disabled={createConversationMutation.isPending}
+                size="sm"
+                data-testid="new-conversation-btn"
+              >
+                <Plus className="w-4 h-4" />
+              </Button>
+            ) : (
+              <SubscriptionGuard feature="Chat IA" showUpgradeCard={false}>
+                <Button
+                  disabled
+                  size="sm"
+                  data-testid="new-conversation-disabled"
+                >
+                  <Plus className="w-4 h-4" />
+                </Button>
+              </SubscriptionGuard>
+            )}
           </div>
           <p className="text-sm text-muted-foreground">
             Chat with our AI assistant to get help with website creation, content generation, and more.
@@ -362,24 +352,30 @@ export default function Chat() {
 
             {/* Message Input */}
             <div className="p-4 border-t border-border bg-card">
-              <div className="flex gap-2">
-                <Input
-                  value={messageInput}
-                  onChange={(e) => setMessageInput(e.target.value)}
-                  placeholder="Type your message..."
-                  onKeyDown={handleKeyPress}
-                  disabled={sendMessageMutation.isPending}
-                  className="flex-1"
-                  data-testid="message-input"
-                />
-                <Button
-                  onClick={handleSendMessage}
-                  disabled={!messageInput.trim() || sendMessageMutation.isPending}
-                  data-testid="send-message-btn"
-                >
-                  <Send className="w-4 h-4" />
-                </Button>
-              </div>
+              {canUseAI ? (
+                <div className="flex gap-2">
+                  <Input
+                    value={messageInput}
+                    onChange={(e) => setMessageInput(e.target.value)}
+                    placeholder="Tapez votre message..."
+                    onKeyDown={handleKeyPress}
+                    disabled={sendMessageMutation.isPending}
+                    className="flex-1"
+                    data-testid="message-input"
+                  />
+                  <Button
+                    onClick={handleSendMessage}
+                    disabled={!messageInput.trim() || sendMessageMutation.isPending}
+                    data-testid="send-message-btn"
+                  >
+                    <Send className="w-4 h-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="text-center">
+                  <SubscriptionGuard feature="Chat IA" />
+                </div>
+              )}
             </div>
           </>
         ) : (
@@ -391,14 +387,23 @@ export default function Chat() {
               <p className="text-muted-foreground mb-6 max-w-sm">
                 Select an existing conversation or create a new one to start chatting with our AI assistant.
               </p>
-              <Button
-                onClick={() => createConversationMutation.mutate()}
-                disabled={createConversationMutation.isPending}
-                data-testid="start-new-chat-btn"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Start New Chat
-              </Button>
+              {canUseAI ? (
+                <Button
+                  onClick={() => createConversationMutation.mutate()}
+                  disabled={createConversationMutation.isPending}
+                  data-testid="start-new-chat-btn"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Démarrer un nouveau chat
+                </Button>
+              ) : (
+                <SubscriptionGuard feature="Chat IA" showUpgradeCard={false}>
+                  <Button disabled data-testid="start-new-chat-disabled">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Démarrer un nouveau chat (Premium)
+                  </Button>
+                </SubscriptionGuard>
+              )}
             </div>
           </div>
         )}

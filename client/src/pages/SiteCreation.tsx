@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import { useLocation, useParams } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useSubscription } from "@/hooks/useSubscription";
 import { useToast } from "@/hooks/use-toast";
-import { isUnauthorizedError } from "@/lib/authUtils";
+import { useErrorHandler } from "@/hooks/useErrorHandler";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { SubscriptionGuard } from "@/components/SubscriptionGuard";
 import { ArrowLeft, Bot, CheckCircle, Circle, Loader } from "lucide-react";
 
 interface SiteGenerationForm {
@@ -25,7 +27,9 @@ export default function SiteCreation() {
   const { siteId } = useParams();
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { canUseAI } = useSubscription();
   const { toast } = useToast();
+  const { handleError } = useErrorHandler();
   const queryClient = useQueryClient();
   
   const [step, setStep] = useState<'form' | 'generating' | 'complete'>('form');
@@ -40,17 +44,12 @@ export default function SiteCreation() {
 
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      toast({
-        title: "Unauthorized",
-        description: "You are logged out. Logging in again...",
-        variant: "destructive",
+      handleError(new Error("Unauthorized"), {
+        customMessage: "Vous avez été déconnecté.",
+        redirectToLogin: true
       });
-      setTimeout(() => {
-        window.location.href = "/api/login";
-      }, 500);
-      return;
     }
-  }, [isAuthenticated, authLoading, toast]);
+  }, [isAuthenticated, authLoading, handleError]);
 
   const createSiteMutation = useMutation({
     mutationFn: async (data: SiteGenerationForm) => {
@@ -69,21 +68,8 @@ export default function SiteCreation() {
       generateSiteContent(site.id);
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
-        toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
-          variant: "destructive",
-        });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
-        return;
-      }
-      toast({
-        title: "Erreur",
-        description: "Impossible de créer le site.",
-        variant: "destructive",
+      handleError(error, {
+        customMessage: "Impossible de créer le site."
       });
     },
   });
@@ -118,21 +104,18 @@ export default function SiteCreation() {
       }, 2000);
     },
     onError: (error) => {
-      if (isUnauthorizedError(error)) {
+      // Check if it's a subscription error
+      if (error?.message?.includes('403') || error?.message?.includes('SUBSCRIPTION_REQUIRED')) {
         toast({
-          title: "Unauthorized",
-          description: "You are logged out. Logging in again...",
+          title: "Abonnement requis",
+          description: "Vous devez avoir un abonnement actif pour utiliser la génération IA.",
           variant: "destructive",
         });
-        setTimeout(() => {
-          window.location.href = "/api/login";
-        }, 500);
+        setStep('form');
         return;
       }
-      toast({
-        title: "Erreur de génération",
-        description: "La génération IA a échoué. Veuillez réessayer.",
-        variant: "destructive",
+      handleError(error, {
+        customMessage: "La génération IA a échoué. Veuillez réessayer."
       });
       setStep('form');
     },
@@ -235,6 +218,16 @@ export default function SiteCreation() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!canUseAI) {
+      toast({
+        title: "Abonnement requis",
+        description: "Vous devez avoir un abonnement actif pour utiliser la génération IA.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     if (!form.businessName || !form.sector || !form.description) {
       toast({
         title: "Formulaire incomplet",
@@ -456,24 +449,41 @@ export default function SiteCreation() {
                 >
                   Annuler
                 </Button>
-                <Button
-                  type="submit"
-                  className="flex-1"
-                  disabled={createSiteMutation.isPending}
-                  data-testid="generate-site-button"
-                >
-                  {createSiteMutation.isPending ? (
-                    <>
-                      <Loader className="w-4 h-4 mr-2 animate-spin" />
-                      Création...
-                    </>
-                  ) : (
-                    <>
-                      <Bot className="w-4 h-4 mr-2" />
-                      Générer mon site
-                    </>
-                  )}
-                </Button>
+                
+                {canUseAI ? (
+                  <Button
+                    type="submit"
+                    className="flex-1"
+                    disabled={createSiteMutation.isPending}
+                    data-testid="generate-site-button"
+                  >
+                    {createSiteMutation.isPending ? (
+                      <>
+                        <Loader className="w-4 h-4 mr-2 animate-spin" />
+                        Création...
+                      </>
+                    ) : (
+                      <>
+                        <Bot className="w-4 h-4 mr-2" />
+                        Générer mon site
+                      </>
+                    )}
+                  </Button>
+                ) : (
+                  <div className="flex-1">
+                    <SubscriptionGuard feature="Génération de site IA" showUpgradeCard={false}>
+                      <Button
+                        type="button"
+                        disabled
+                        className="w-full"
+                        data-testid="generate-site-disabled"
+                      >
+                        <Bot className="w-4 h-4 mr-2" />
+                        Générer mon site (Premium)
+                      </Button>
+                    </SubscriptionGuard>
+                  </div>
+                )}
               </div>
             </form>
           </CardContent>
