@@ -54,7 +54,7 @@ class StripeService {
           const invoice = await stripe.invoices.retrieve(subscription.latest_invoice as string);
           return {
             subscriptionId: subscription.id,
-            clientSecret: (invoice.payment_intent as any)?.client_secret,
+            clientSecret: (invoice as any).payment_intent?.client_secret,
             status: 'active'
           };
         }
@@ -89,8 +89,7 @@ class StripeService {
           currency: 'eur',
           recurring: { interval: 'month' },
           product_data: {
-            name: `Webisium ${plan.name}`,
-            description: `Plan ${plan.name} - ${plan.priceMonthly}€/mois`
+            name: `Webisium ${plan.name}`
           }
         });
         subscriptionData.items = [{ price: price.id }];
@@ -102,12 +101,12 @@ class StripeService {
       await storage.updateUserStripeInfo(userId, customerId, subscription.id);
       await storage.updateUserSubscription(userId, planId, subscription.status);
 
-      const invoice = subscription.latest_invoice as Stripe.Invoice;
-      const paymentIntent = invoice.payment_intent as Stripe.PaymentIntent;
+      const invoice = subscription.latest_invoice as any;
+      const paymentIntent = invoice?.payment_intent;
 
       return {
         subscriptionId: subscription.id,
-        clientSecret: paymentIntent.client_secret,
+        clientSecret: paymentIntent?.client_secret,
         status: subscription.status
       };
 
@@ -222,7 +221,7 @@ class StripeService {
   }
 
   private async handleInvoicePaymentSucceeded(invoice: Stripe.Invoice) {
-    if (!invoice.customer || !invoice.subscription) return;
+    if (!invoice.customer || !(invoice as any).subscription) return;
 
     const customer = await stripe.customers.retrieve(invoice.customer as string);
     if (!customer || customer.deleted) return;
@@ -233,7 +232,7 @@ class StripeService {
     // Create invoice record
     await storage.createInvoice({
       userId,
-      subscriptionId: invoice.subscription as string,
+      subscriptionId: (invoice as any).subscription as string,
       amount: (invoice.amount_paid / 100).toString(),
       currency: invoice.currency,
       status: 'paid',
@@ -245,7 +244,7 @@ class StripeService {
   }
 
   private async handleInvoicePaymentFailed(invoice: Stripe.Invoice) {
-    if (!invoice.customer || !invoice.subscription) return;
+    if (!invoice.customer || !(invoice as any).subscription) return;
 
     const customer = await stripe.customers.retrieve(invoice.customer as string);
     if (!customer || customer.deleted) return;
@@ -253,7 +252,7 @@ class StripeService {
     const userId = (customer as Stripe.Customer).metadata?.userId;
     if (!userId) return;
 
-    const subscription = await stripe.subscriptions.retrieve(invoice.subscription as string);
+    const subscription = await stripe.subscriptions.retrieve((invoice as any).subscription as string);
     const planId = this.extractPlanFromSubscription(subscription);
     
     await storage.updateUserSubscription(userId, planId, 'past_due');
