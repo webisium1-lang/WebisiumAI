@@ -150,7 +150,17 @@ export class AdaptiveAIService {
         max_tokens: 1000
       });
 
-      return JSON.parse(response.choices[0].message.content || '[]');
+      const rawResponse = response.choices[0].message.content || '[]';
+      
+      // Nettoyer la réponse des markdown blocks
+      const cleanResponse = rawResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      
+      try {
+        return JSON.parse(cleanResponse);
+      } catch (error) {
+        console.error('Erreur parsing JSON IA:', cleanResponse);
+        return this.generateMockInsights();
+      }
     } catch (error) {
       console.log('Génération d\'insights IA:', error);
       return this.generateMockInsights();

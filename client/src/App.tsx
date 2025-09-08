@@ -18,6 +18,8 @@ import AppManager from "@/pages/AppManager";
 import AdminPanel from "@/pages/AdminPanel";
 import CanvaEditor from "@/pages/CanvaEditor";
 import IntelligentAssistant from "@/components/IntelligentAssistant";
+import WixLikeHome from "@/pages/WixLikeHome";
+import SiteBuilderEditor from "@/pages/SiteBuilderEditor";
 import NotFound from "@/pages/not-found";
 import CookiePolicy from "@/pages/legal/CookiePolicy";
 import TermsOfService from "@/pages/legal/TermsOfService";
@@ -45,16 +47,16 @@ function Router() {
       <Route path="/legal/notices" component={LegalNotices} />
       
       {!isAuthenticated ? (
-        <Route path="/" component={Landing} />
+        <Route path="/" component={WixLikeHome} />
       ) : (
         <>
-          <Route path="/" component={Dashboard} />
+          <Route path="/" component={WixLikeHome} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/chat" component={Chat} />
           <Route path="/subscribe/:planId" component={Subscribe} />
           <Route path="/create/choose-pack" component={SiteCreation} />
           <Route path="/create/generator/:siteId" component={SiteCreation} />
-          <Route path="/site/:id/edit" component={SiteEditor} />
+          <Route path="/site/:id/edit" component={(params: any) => <SiteBuilderEditor siteId={params.id} />} />
           <Route path="/site/:id/canva" component={(params: any) => <CanvaEditor siteId={params.id} />} />
           <Route path="/site/:id/shop" component={ShopManager} />
           <Route path="/ai-monitoring" component={AIMonitoring} />
