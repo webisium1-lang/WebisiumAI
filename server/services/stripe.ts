@@ -5,9 +5,18 @@ if (!process.env.STRIPE_SECRET_KEY) {
   console.warn('STRIPE_SECRET_KEY not found, using test key. Set STRIPE_SECRET_KEY for production.');
 }
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_demo", {
-  apiVersion: "2025-08-27.basil",
+// Log environment variable status for debugging
+console.log('Stripe configuration:', {
+  hasSecretKey: !!process.env.STRIPE_SECRET_KEY,
+  hasWebhookSecret: !!process.env.STRIPE_WEBHOOK_SECRET,
+  hasPriceIds: {
+    classic: !!process.env.STRIPE_PRICE_CLASSIC,
+    medium: !!process.env.STRIPE_PRICE_MEDIUM,
+    big: !!process.env.STRIPE_PRICE_BIG
+  }
 });
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "sk_test_demo");
 
 interface PlanConfig {
   name: string;
