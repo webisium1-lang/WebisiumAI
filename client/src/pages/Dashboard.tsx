@@ -5,6 +5,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { apiRequest } from "@/lib/queryClient";
+import { useRecommendations } from "@/hooks/useRecommendations";
+import { UpgradeRecommendationsList } from "@/components/UpgradeRecommendation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
@@ -31,6 +33,7 @@ export default function Dashboard() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { recommendations, hasRecommendations } = useRecommendations();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -218,6 +221,17 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Personalized Recommendations */}
+          {hasRecommendations && (
+            <div className="mb-8">
+              <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+                <Crown className="w-5 h-5 text-primary" />
+                Recommandations pour vous
+              </h2>
+              <UpgradeRecommendationsList recommendations={recommendations} />
+            </div>
+          )}
 
           {/* Create New Site CTA */}
           <Card className="bg-gradient-to-r from-primary to-chart-1 text-primary-foreground mb-8">

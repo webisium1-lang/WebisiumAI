@@ -6,6 +6,7 @@ import { requireActiveSubscription } from "./middleware/subscriptionCheck";
 import { stripeService } from "./services/stripe";
 import { openaiService } from "./services/openai";
 import { pdfService } from "./services/pdf";
+import { usageTracker } from "./services/usageTracking";
 import { insertSiteSchema, insertProductSchema, insertBlogPostSchema, insertChatConversationSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -117,6 +118,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       const siteData = insertSiteSchema.parse({ ...req.body, userId });
       const site = await storage.createSite(siteData);
+
+      // Track site creation usage
+      await usageTracker.trackAction({
+        userId,
+        action: 'site_created',
+        feature: 'site_creation',
+        metadata: { sectorType: siteData.sectorType, name: siteData.name }
+      });
+
       res.json(site);
     } catch (error: any) {
       console.error("Error creating site:", error);
@@ -219,12 +229,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/ai/generate-site', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { businessName, sector, description, colorPalette } = req.body;
+      const userId = req.user.claims.sub;
       
       const content = await openaiService.generateSiteContent({
         businessName,
         sector,
         description,
         colorPalette,
+      });
+
+      // Track AI site generation usage
+      await usageTracker.trackAction({
+        userId,
+        action: 'ai_generation',
+        feature: 'site_generation',
+        metadata: { sector, businessName }
       });
 
       res.json(content);
@@ -237,8 +256,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/ai/generate-content', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { type, prompt, options = {} } = req.body;
+      const userId = req.user.claims.sub;
       
       const content = await openaiService.generateContent(type, prompt, options);
+      
+      // Track AI usage
+      await usageTracker.trackAction({
+        userId,
+        action: 'ai_generation',
+        feature: type,
+        metadata: { prompt: prompt.substring(0, 100) } // First 100 chars for context
+      });
+      
       res.json({ content });
     } catch (error: any) {
       console.error("Error generating content:", error);
@@ -320,6 +349,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       const aiMessage = await storage.createChatMessage(aiMessageData);
 
+      // Track chat interaction usage
+      await usageTracker.trackAction({
+        userId,
+        action: 'chat_interaction',
+        feature: 'ai_chat'
+      });
+
       // Update conversation title if it's the first message
       if (!conversation.title) {
         const title = content.substring(0, 50) + (content.length > 50 ? '...' : '');
@@ -332,6 +368,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       console.error("Error sending message:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Recommendations route
+  app.get('/api/recommendations', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const recommendations = await usageTracker.getPersonalizedRecommendations(userId);
+      res.json(recommendations);
+    } catch (error: any) {
+      console.error("Error fetching recommendations:", error);
       res.status(500).json({ message: error.message });
     }
   });
