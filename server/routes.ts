@@ -676,7 +676,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/generate-image", isAuthenticated, async (req, res) => {
     try {
       const { prompt, siteId, style, dimensions, quality } = req.body;
-      const userId = req.user!.id;
+      const userId = (req.user as any).id;
       
       if (!prompt || prompt.trim().length === 0) {
         return res.status(400).json({ message: "Prompt requis pour la génération d'image" });
@@ -710,7 +710,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Statistiques et limites utilisateur
   app.get("/api/user/limits", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user!.id;
+      const userId = (req.user as any).id;
       const stats = await aiImageService.getUserImageStats(userId);
       
       res.json(stats);
@@ -723,7 +723,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Historique des images générées
   app.get("/api/ai/images", isAuthenticated, async (req, res) => {
     try {
-      const userId = req.user!.id;
+      const userId = (req.user as any).id;
       const images = await storage.getUserGeneratedImages(userId);
       
       res.json({
@@ -740,7 +740,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/ai/images/:imageId", isAuthenticated, async (req, res) => {
     try {
       const { imageId } = req.params;
-      const userId = req.user!.id;
+      const userId = (req.user as any).id;
       
       await aiImageService.deleteGeneratedImage(imageId, userId);
       
@@ -759,7 +759,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { imageId } = req.params;
       const { siteId } = req.body;
-      const userId = req.user!.id;
+      const userId = (req.user as any).id;
       
       await aiImageService.markImageAsUsed(imageId, siteId, userId);
       
@@ -838,7 +838,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { service, enabled } = req.body;
       
       // Simulation du contrôle des services
-      console.log(`🔧 Service ${service} ${enabled ? 'activé' : 'désactivé'} par ${req.user?.email}`);
+      console.log(`🔧 Service ${service} ${enabled ? 'activé' : 'désactivé'} par ${(req.user as any)?.email}`);
       
       res.json({ 
         success: true, 
@@ -854,7 +854,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Redémarrage système
   app.post("/api/system/restart", isAuthenticated, async (req, res) => {
     try {
-      console.log(`🔄 Redémarrage système initié par ${req.user?.email}`);
+      console.log(`🔄 Redémarrage système initié par ${(req.user as any)?.email}`);
       
       // Simulation redémarrage - en production, cela redémarrerait les services
       setTimeout(() => {
@@ -876,7 +876,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const config = req.body;
       
-      console.log(`⚙️ Configuration mise à jour par ${req.user?.email}:`, config);
+      console.log(`⚙️ Configuration mise à jour par ${(req.user as any)?.email}:`, config);
       
       // En production, sauvegarder la config et l'appliquer aux services
       
@@ -893,7 +893,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Vidage cache
   app.post("/api/system/clear-cache", isAuthenticated, async (req, res) => {
     try {
-      console.log(`🧹 Cache vidé par ${req.user?.email}`);
+      console.log(`🧹 Cache vidé par ${(req.user as any)?.email}`);
       
       // Vider les caches des services
       performanceOptimizer.getCachedResult('clear-all');
