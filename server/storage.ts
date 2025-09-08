@@ -18,7 +18,8 @@ import {
   type BlogPost,
   type InsertBlogPost,
 } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
 
 // Interface for storage operations
 export interface IStorage {
@@ -64,305 +65,252 @@ export interface IStorage {
   publishBlogPost(id: string): Promise<BlogPost>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User> = new Map();
-  private sites: Map<string, Site> = new Map();
-  private products: Map<string, Product> = new Map();
-  private orders: Map<string, Order> = new Map();
-  private invoices: Map<string, Invoice> = new Map();
-  private blogPosts: Map<string, BlogPost> = new Map();
-
+export class DatabaseStorage implements IStorage {
   // User operations
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async upsertUser(userData: UpsertUser): Promise<User> {
-    const existingUser = Array.from(this.users.values()).find(u => u.id === userData.id);
+    const existingUser = await this.getUser(userData.id);
     
     if (existingUser) {
-      const updatedUser: User = {
-        ...existingUser,
-        ...userData,
-        updatedAt: new Date(),
-      };
-      this.users.set(existingUser.id, updatedUser);
+      const [updatedUser] = await db
+        .update(users)
+        .set({ ...userData, updatedAt: new Date() })
+        .where(eq(users.id, userData.id))
+        .returning();
       return updatedUser;
     }
 
-    const id = userData.id || randomUUID();
-    const user: User = {
-      ...userData,
-      id,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as User;
-    
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .returning();
     return user;
   }
 
   async updateUserStripeInfo(userId: string, stripeCustomerId: string, stripeSubscriptionId?: string): Promise<User> {
-    const user = this.users.get(userId);
-    if (!user) throw new Error("User not found");
-
-    const updatedUser: User = {
-      ...user,
-      stripeCustomerId,
-      stripeSubscriptionId: stripeSubscriptionId || user.stripeSubscriptionId,
-      updatedAt: new Date(),
+    const updateData: any = { 
+      stripeCustomerId, 
+      updatedAt: new Date() 
     };
+    if (stripeSubscriptionId) {
+      updateData.stripeSubscriptionId = stripeSubscriptionId;
+    }
 
-    this.users.set(userId, updatedUser);
-    return updatedUser;
+    const [user] = await db
+      .update(users)
+      .set(updateData)
+      .where(eq(users.id, userId))
+      .returning();
+    
+    if (!user) throw new Error("User not found");
+    return user;
   }
 
   async updateUserSubscription(userId: string, plan: string, status: string): Promise<User> {
-    const user = this.users.get(userId);
+    const [user] = await db
+      .update(users)
+      .set({ 
+        currentPlan: plan, 
+        subscriptionStatus: status, 
+        updatedAt: new Date() 
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
     if (!user) throw new Error("User not found");
-
-    const updatedUser: User = {
-      ...user,
-      currentPlan: plan,
-      subscriptionStatus: status,
-      updatedAt: new Date(),
-    };
-
-    this.users.set(userId, updatedUser);
-    return updatedUser;
+    return user;
   }
 
   // Site operations
   async createSite(siteData: InsertSite): Promise<Site> {
-    const id = randomUUID();
-    const site: Site = {
-      ...siteData,
-      id,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as Site;
-
-    this.sites.set(id, site);
+    const [site] = await db
+      .insert(sites)
+      .values(siteData)
+      .returning();
     return site;
   }
 
   async getSite(id: string): Promise<Site | undefined> {
-    return this.sites.get(id);
+    const [site] = await db.select().from(sites).where(eq(sites.id, id));
+    return site || undefined;
   }
 
   async getUserSites(userId: string): Promise<Site[]> {
-    return Array.from(this.sites.values()).filter(site => site.userId === userId);
+    return await db.select().from(sites).where(eq(sites.userId, userId));
   }
 
   async updateSite(id: string, updates: Partial<InsertSite>): Promise<Site> {
-    const site = this.sites.get(id);
+    const [site] = await db
+      .update(sites)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(sites.id, id))
+      .returning();
+    
     if (!site) throw new Error("Site not found");
-
-    const updatedSite: Site = {
-      ...site,
-      ...updates,
-      updatedAt: new Date(),
-    };
-
-    this.sites.set(id, updatedSite);
-    return updatedSite;
+    return site;
   }
 
   async deleteSite(id: string): Promise<void> {
-    this.sites.delete(id);
-    // Also delete related data
-    Array.from(this.products.entries()).forEach(([productId, product]) => {
-      if (product.siteId === id) this.products.delete(productId);
-    });
-    Array.from(this.orders.entries()).forEach(([orderId, order]) => {
-      if (order.siteId === id) this.orders.delete(orderId);
-    });
-    Array.from(this.blogPosts.entries()).forEach(([postId, post]) => {
-      if (post.siteId === id) this.blogPosts.delete(postId);
-    });
+    await db.delete(sites).where(eq(sites.id, id));
   }
 
   async publishSite(id: string, htmlContent: string): Promise<Site> {
-    const site = this.sites.get(id);
+    const [site] = await db
+      .update(sites)
+      .set({ 
+        htmlContent, 
+        isPublished: true, 
+        updatedAt: new Date() 
+      })
+      .where(eq(sites.id, id))
+      .returning();
+    
     if (!site) throw new Error("Site not found");
-
-    const updatedSite: Site = {
-      ...site,
-      htmlContent,
-      isPublished: true,
-      updatedAt: new Date(),
-    };
-
-    this.sites.set(id, updatedSite);
-    return updatedSite;
+    return site;
   }
 
   // Product operations
   async createProduct(productData: InsertProduct): Promise<Product> {
-    const id = randomUUID();
-    const product: Product = {
-      ...productData,
-      id,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as Product;
-
-    this.products.set(id, product);
+    const [product] = await db
+      .insert(products)
+      .values(productData)
+      .returning();
     return product;
   }
 
   async getProduct(id: string): Promise<Product | undefined> {
-    return this.products.get(id);
+    const [product] = await db.select().from(products).where(eq(products.id, id));
+    return product || undefined;
   }
 
   async getSiteProducts(siteId: string): Promise<Product[]> {
-    return Array.from(this.products.values()).filter(product => product.siteId === siteId);
+    return await db.select().from(products).where(eq(products.siteId, siteId));
   }
 
   async updateProduct(id: string, updates: Partial<InsertProduct>): Promise<Product> {
-    const product = this.products.get(id);
+    const [product] = await db
+      .update(products)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(products.id, id))
+      .returning();
+    
     if (!product) throw new Error("Product not found");
-
-    const updatedProduct: Product = {
-      ...product,
-      ...updates,
-      updatedAt: new Date(),
-    };
-
-    this.products.set(id, updatedProduct);
-    return updatedProduct;
+    return product;
   }
 
   async deleteProduct(id: string): Promise<void> {
-    this.products.delete(id);
+    await db.delete(products).where(eq(products.id, id));
   }
 
   // Order operations
   async createOrder(orderData: InsertOrder): Promise<Order> {
-    const id = randomUUID();
-    const order: Order = {
-      ...orderData,
-      id,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as Order;
-
-    this.orders.set(id, order);
+    const [order] = await db
+      .insert(orders)
+      .values(orderData)
+      .returning();
     return order;
   }
 
   async getOrder(id: string): Promise<Order | undefined> {
-    return this.orders.get(id);
+    const [order] = await db.select().from(orders).where(eq(orders.id, id));
+    return order || undefined;
   }
 
   async getSiteOrders(siteId: string): Promise<Order[]> {
-    return Array.from(this.orders.values()).filter(order => order.siteId === siteId);
+    return await db.select().from(orders).where(eq(orders.siteId, siteId));
   }
 
   async updateOrderStatus(id: string, status: string): Promise<Order> {
-    const order = this.orders.get(id);
+    const [order] = await db
+      .update(orders)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(orders.id, id))
+      .returning();
+    
     if (!order) throw new Error("Order not found");
-
-    const updatedOrder: Order = {
-      ...order,
-      status,
-      updatedAt: new Date(),
-    };
-
-    this.orders.set(id, updatedOrder);
-    return updatedOrder;
+    return order;
   }
 
   // Invoice operations
   async createInvoice(invoiceData: InsertInvoice): Promise<Invoice> {
-    const id = randomUUID();
-    const invoice: Invoice = {
-      ...invoiceData,
-      id,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as Invoice;
-
-    this.invoices.set(id, invoice);
+    const [invoice] = await db
+      .insert(invoices)
+      .values(invoiceData)
+      .returning();
     return invoice;
   }
 
   async getInvoice(id: string): Promise<Invoice | undefined> {
-    return this.invoices.get(id);
+    const [invoice] = await db.select().from(invoices).where(eq(invoices.id, id));
+    return invoice || undefined;
   }
 
   async getUserInvoices(userId: string): Promise<Invoice[]> {
-    return Array.from(this.invoices.values()).filter(invoice => invoice.userId === userId);
+    return await db.select().from(invoices).where(eq(invoices.userId, userId));
   }
 
   async updateInvoice(id: string, updates: Partial<InsertInvoice>): Promise<Invoice> {
-    const invoice = this.invoices.get(id);
+    const [invoice] = await db
+      .update(invoices)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(invoices.id, id))
+      .returning();
+    
     if (!invoice) throw new Error("Invoice not found");
-
-    const updatedInvoice: Invoice = {
-      ...invoice,
-      ...updates,
-      updatedAt: new Date(),
-    };
-
-    this.invoices.set(id, updatedInvoice);
-    return updatedInvoice;
+    return invoice;
   }
 
   // Blog operations
   async createBlogPost(postData: InsertBlogPost): Promise<BlogPost> {
-    const id = randomUUID();
-    const post: BlogPost = {
-      ...postData,
-      id,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as BlogPost;
-
-    this.blogPosts.set(id, post);
+    const [post] = await db
+      .insert(blogPosts)
+      .values(postData)
+      .returning();
     return post;
   }
 
   async getBlogPost(id: string): Promise<BlogPost | undefined> {
-    return this.blogPosts.get(id);
+    const [post] = await db.select().from(blogPosts).where(eq(blogPosts.id, id));
+    return post || undefined;
   }
 
   async getSiteBlogPosts(siteId: string): Promise<BlogPost[]> {
-    return Array.from(this.blogPosts.values()).filter(post => post.siteId === siteId);
+    return await db.select().from(blogPosts).where(eq(blogPosts.siteId, siteId));
   }
 
   async updateBlogPost(id: string, updates: Partial<InsertBlogPost>): Promise<BlogPost> {
-    const post = this.blogPosts.get(id);
+    const [post] = await db
+      .update(blogPosts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(blogPosts.id, id))
+      .returning();
+    
     if (!post) throw new Error("Blog post not found");
-
-    const updatedPost: BlogPost = {
-      ...post,
-      ...updates,
-      updatedAt: new Date(),
-    };
-
-    this.blogPosts.set(id, updatedPost);
-    return updatedPost;
+    return post;
   }
 
   async deleteBlogPost(id: string): Promise<void> {
-    this.blogPosts.delete(id);
+    await db.delete(blogPosts).where(eq(blogPosts.id, id));
   }
 
   async publishBlogPost(id: string): Promise<BlogPost> {
-    const post = this.blogPosts.get(id);
+    const [post] = await db
+      .update(blogPosts)
+      .set({ 
+        isPublished: true, 
+        publishedAt: new Date(), 
+        updatedAt: new Date() 
+      })
+      .where(eq(blogPosts.id, id))
+      .returning();
+    
     if (!post) throw new Error("Blog post not found");
-
-    const updatedPost: BlogPost = {
-      ...post,
-      isPublished: true,
-      publishedAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    this.blogPosts.set(id, updatedPost);
-    return updatedPost;
+    return post;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
