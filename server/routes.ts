@@ -1,0 +1,374 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { stripeService } from "./services/stripe";
+import { openaiService } from "./services/openai";
+import { pdfService } from "./services/pdf";
+import { insertSiteSchema, insertProductSchema, insertBlogPostSchema } from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Auth middleware
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Subscription routes
+  app.post('/api/create-subscription', isAuthenticated, async (req: any, res) => {
+    try {
+      const { planId } = req.body;
+      const userId = req.user.claims.sub;
+      
+      const result = await stripeService.createSubscription(userId, planId);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error creating subscription:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post('/api/webhooks/stripe', async (req, res) => {
+    try {
+      await stripeService.handleWebhook(req, res);
+    } catch (error: any) {
+      console.error("Stripe webhook error:", error);
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  // Site routes
+  app.get('/api/sites', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const sites = await storage.getUserSites(userId);
+      res.json(sites);
+    } catch (error) {
+      console.error("Error fetching sites:", error);
+      res.status(500).json({ message: "Failed to fetch sites" });
+    }
+  });
+
+  app.post('/api/sites', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const siteData = insertSiteSchema.parse({ ...req.body, userId });
+      const site = await storage.createSite(siteData);
+      res.json(site);
+    } catch (error: any) {
+      console.error("Error creating site:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get('/api/sites/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const site = await storage.getSite(id);
+      
+      if (!site) {
+        return res.status(404).json({ message: "Site not found" });
+      }
+
+      // Check if user owns the site
+      if (site.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      res.json(site);
+    } catch (error) {
+      console.error("Error fetching site:", error);
+      res.status(500).json({ message: "Failed to fetch site" });
+    }
+  });
+
+  app.put('/api/sites/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const site = await storage.getSite(id);
+      
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Site not found" });
+      }
+
+      const updates = insertSiteSchema.partial().parse(req.body);
+      const updatedSite = await storage.updateSite(id, updates);
+      res.json(updatedSite);
+    } catch (error: any) {
+      console.error("Error updating site:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete('/api/sites/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const site = await storage.getSite(id);
+      
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Site not found" });
+      }
+
+      await storage.deleteSite(id);
+      res.json({ message: "Site deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting site:", error);
+      res.status(500).json({ message: "Failed to delete site" });
+    }
+  });
+
+  app.post('/api/sites/:id/publish', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const { htmlContent } = req.body;
+      const site = await storage.getSite(id);
+      
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Site not found" });
+      }
+
+      const publishedSite = await storage.publishSite(id, htmlContent);
+      res.json(publishedSite);
+    } catch (error) {
+      console.error("Error publishing site:", error);
+      res.status(500).json({ message: "Failed to publish site" });
+    }
+  });
+
+  app.get('/api/sites/:id/html', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const site = await storage.getSite(id);
+      
+      if (!site || !site.isPublished) {
+        return res.status(404).json({ message: "Site not found or not published" });
+      }
+
+      res.setHeader('Content-Type', 'text/html');
+      res.send(site.htmlContent || '<html><body><h1>Site not ready</h1></body></html>');
+    } catch (error) {
+      console.error("Error serving site HTML:", error);
+      res.status(500).json({ message: "Failed to serve site" });
+    }
+  });
+
+  // AI generation routes
+  app.post('/api/ai/generate-site', isAuthenticated, async (req: any, res) => {
+    try {
+      const { businessName, sector, description, colorPalette } = req.body;
+      
+      const content = await openaiService.generateSiteContent({
+        businessName,
+        sector,
+        description,
+        colorPalette,
+      });
+
+      res.json(content);
+    } catch (error: any) {
+      console.error("Error generating site content:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post('/api/ai/generate-content', isAuthenticated, async (req: any, res) => {
+    try {
+      const { type, prompt, options = {} } = req.body;
+      
+      const content = await openaiService.generateContent(type, prompt, options);
+      res.json({ content });
+    } catch (error: any) {
+      console.error("Error generating content:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Product routes (for e-commerce)
+  app.get('/api/sites/:siteId/products', isAuthenticated, async (req: any, res) => {
+    try {
+      const { siteId } = req.params;
+      const site = await storage.getSite(siteId);
+      
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Site not found" });
+      }
+
+      const products = await storage.getSiteProducts(siteId);
+      res.json(products);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      res.status(500).json({ message: "Failed to fetch products" });
+    }
+  });
+
+  app.post('/api/sites/:siteId/products', isAuthenticated, async (req: any, res) => {
+    try {
+      const { siteId } = req.params;
+      const site = await storage.getSite(siteId);
+      
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Site not found" });
+      }
+
+      const productData = insertProductSchema.parse({ ...req.body, siteId });
+      const product = await storage.createProduct(productData);
+      res.json(product);
+    } catch (error: any) {
+      console.error("Error creating product:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put('/api/products/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const product = await storage.getProduct(id);
+      
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      const site = await storage.getSite(product.siteId);
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const updates = insertProductSchema.partial().parse(req.body);
+      const updatedProduct = await storage.updateProduct(id, updates);
+      res.json(updatedProduct);
+    } catch (error: any) {
+      console.error("Error updating product:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete('/api/products/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const product = await storage.getProduct(id);
+      
+      if (!product) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      const site = await storage.getSite(product.siteId);
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      await storage.deleteProduct(id);
+      res.json({ message: "Product deleted successfully" });
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      res.status(500).json({ message: "Failed to delete product" });
+    }
+  });
+
+  // Blog routes
+  app.get('/api/sites/:siteId/blog', isAuthenticated, async (req: any, res) => {
+    try {
+      const { siteId } = req.params;
+      const site = await storage.getSite(siteId);
+      
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Site not found" });
+      }
+
+      const posts = await storage.getSiteBlogPosts(siteId);
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching blog posts:", error);
+      res.status(500).json({ message: "Failed to fetch blog posts" });
+    }
+  });
+
+  app.post('/api/sites/:siteId/blog', isAuthenticated, async (req: any, res) => {
+    try {
+      const { siteId } = req.params;
+      const site = await storage.getSite(siteId);
+      
+      if (!site || site.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Site not found" });
+      }
+
+      const postData = insertBlogPostSchema.parse({ ...req.body, siteId });
+      const post = await storage.createBlogPost(postData);
+      res.json(post);
+    } catch (error: any) {
+      console.error("Error creating blog post:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Invoice routes
+  app.get('/api/invoices', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const invoices = await storage.getUserInvoices(userId);
+      res.json(invoices);
+    } catch (error) {
+      console.error("Error fetching invoices:", error);
+      res.status(500).json({ message: "Failed to fetch invoices" });
+    }
+  });
+
+  app.get('/api/invoices/:id/pdf', isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const invoice = await storage.getInvoice(id);
+      
+      if (!invoice || invoice.userId !== req.user.claims.sub) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      const pdfBuffer = await pdfService.generateInvoicePDF(invoice);
+      
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="invoice-${invoice.invoiceNumber}.pdf"`);
+      res.send(pdfBuffer);
+    } catch (error) {
+      console.error("Error generating invoice PDF:", error);
+      res.status(500).json({ message: "Failed to generate PDF" });
+    }
+  });
+
+  // Order routes (for e-commerce payments)
+  app.post('/api/orders', async (req, res) => {
+    try {
+      const { siteId, items, customerEmail, customerName, totalAmount } = req.body;
+      
+      const paymentIntent = await stripeService.createPaymentIntent(totalAmount * 100); // Convert to cents
+      
+      const order = await storage.createOrder({
+        siteId,
+        customerEmail,
+        customerName,
+        totalAmount: totalAmount.toString(),
+        stripePaymentIntentId: paymentIntent.id,
+        items,
+        status: "pending",
+      });
+
+      res.json({
+        orderId: order.id,
+        clientSecret: paymentIntent.client_secret,
+      });
+    } catch (error: any) {
+      console.error("Error creating order:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
