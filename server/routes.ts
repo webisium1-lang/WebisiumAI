@@ -924,9 +924,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ==========================================
+  // ROUTE DE SECOURS - ACTIVATION ADMIN FORCÉE
+  // ==========================================
+
+  // Route de secours pour forcer l'activation (ne nécessite pas d'authentification)
+  app.post("/api/admin/force-activate", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email requis" });
+      }
+
+      // Utiliser la fonction de secours
+      const { forceAdminActivationByEmail } = await import('./utils/forceAdminActivation');
+      const success = await forceAdminActivationByEmail(email);
+      
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: `🔓 Privilèges administrateur forcés pour ${email}`,
+          email
+        });
+      } else {
+        res.status(403).json({ 
+          message: "Email non autorisé ou utilisateur introuvable",
+          email
+        });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur activation forcée: " + error.message });
+    }
+  });
+
+  // Route pour vérifier le statut par email (sans authentification)
+  app.get("/api/admin/check/:email", async (req, res) => {
+    try {
+      const { email } = req.params;
+      
+      const { checkAdminStatusByEmail } = await import('./utils/forceAdminActivation');
+      const status = await checkAdminStatusByEmail(email);
+      
+      res.json(status);
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur vérification: " + error.message });
+    }
+  });
+
   console.log('✅ Routes IA Adaptative enregistrées');
   console.log('🔧 Routes App Manager enregistrées');
   console.log('👑 Routes Admin enregistrées');
+  console.log('🚨 Route de secours Admin enregistrée');
 
   const httpServer = createServer(app);
   return httpServer;
