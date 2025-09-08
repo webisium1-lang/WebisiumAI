@@ -5,7 +5,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2023-10-16",
+  apiVersion: "2025-08-27.basil",
 });
 
 interface PlanConfig {
@@ -182,8 +182,8 @@ class StripeSync {
 export const stripeSync = new StripeSync();
 
 // CLI execution
-if (require.main === module) {
-  async function main() {
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const main = async () => {
     try {
       await stripeSync.displayPlansInfo();
       const priceIds = await stripeSync.syncAllPlans();
@@ -198,7 +198,7 @@ if (require.main === module) {
       console.error('❌ Synchronization failed:', error);
       process.exit(1);
     }
-  }
+  };
   
   main();
 }
