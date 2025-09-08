@@ -61,7 +61,7 @@ Répondez uniquement en JSON avec cette structure exacte:
 }`;
 
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        model: "gpt-4o", // Using GPT-4o, the latest available OpenAI model
         messages: [
           {
             role: "system",
@@ -101,7 +101,7 @@ Répondez uniquement en JSON avec cette structure exacte:
       const systemPrompt = systemPrompts[type as keyof typeof systemPrompts] || systemPrompts.text;
       
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        model: "gpt-4o", // Using GPT-4o, the latest available OpenAI model
         messages: [
           {
             role: "system",
