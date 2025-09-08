@@ -7,6 +7,7 @@ import {
   blogPosts,
   chatConversations,
   chatMessages,
+  generatedImages,
   type User,
   type UpsertUser,
   type Site,
@@ -23,6 +24,8 @@ import {
   type InsertChatConversation,
   type ChatMessage,
   type InsertChatMessage,
+  type GeneratedImage,
+  type InsertGeneratedImage,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
@@ -82,6 +85,18 @@ export interface IStorage {
   getChatMessage(id: string): Promise<ChatMessage | undefined>;
   getConversationMessages(conversationId: string): Promise<ChatMessage[]>;
   deleteChatMessage(id: string): Promise<void>;
+
+  // Generated Images operations for AI Image Generation
+  saveGeneratedImage(image: InsertGeneratedImage): Promise<GeneratedImage>;
+  getGeneratedImageById(id: string): Promise<GeneratedImage | undefined>;
+  getUserGeneratedImages(userId: string): Promise<GeneratedImage[]>;
+  updateGeneratedImage(id: string, updates: Partial<InsertGeneratedImage>): Promise<GeneratedImage>;
+  deleteGeneratedImage(id: string): Promise<void>;
+
+  // User token management for AI Image Generation
+  incrementUserImageTokens(userId: string, amount: number): Promise<User>;
+  resetUserImageTokens(userId: string): Promise<User>;
+  updateStripeCustomerId(userId: string, stripeCustomerId: string): Promise<User>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -490,6 +505,82 @@ export class DatabaseStorage implements IStorage {
 
   async deleteChatMessage(id: string): Promise<void> {
     await db.delete(chatMessages).where(eq(chatMessages.id, id));
+  }
+
+  // Generated Images operations for AI Image Generation
+  async saveGeneratedImage(image: InsertGeneratedImage): Promise<GeneratedImage> {
+    const [generatedImage] = await db
+      .insert(generatedImages)
+      .values(image)
+      .returning();
+    return generatedImage;
+  }
+
+  async getGeneratedImageById(id: string): Promise<GeneratedImage | undefined> {
+    const [image] = await db
+      .select()
+      .from(generatedImages)
+      .where(eq(generatedImages.id, id));
+    return image || undefined;
+  }
+
+  async getUserGeneratedImages(userId: string): Promise<GeneratedImage[]> {
+    return await db
+      .select()
+      .from(generatedImages)
+      .where(eq(generatedImages.userId, userId))
+      .orderBy(sql`${generatedImages.createdAt} DESC`);
+  }
+
+  async updateGeneratedImage(id: string, updates: Partial<InsertGeneratedImage>): Promise<GeneratedImage> {
+    const [updatedImage] = await db
+      .update(generatedImages)
+      .set(updates)
+      .where(eq(generatedImages.id, id))
+      .returning();
+    return updatedImage;
+  }
+
+  async deleteGeneratedImage(id: string): Promise<void> {
+    await db.delete(generatedImages).where(eq(generatedImages.id, id));
+  }
+
+  // User token management for AI Image Generation
+  async incrementUserImageTokens(userId: string, amount: number): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        imageTokensUsed: sql`COALESCE(${users.imageTokensUsed}, 0) + ${amount}`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
+  }
+
+  async resetUserImageTokens(userId: string): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        imageTokensUsed: 0,
+        lastImageTokenReset: new Date(),
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
+  }
+
+  async updateStripeCustomerId(userId: string, stripeCustomerId: string): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        stripeCustomerId,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
   }
 }
 
