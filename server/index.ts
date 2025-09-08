@@ -73,6 +73,15 @@ async function startServer() {
       log('Static file serving configured');
     }
 
+    // Start monitoring service in background
+    try {
+      const { monitoringService } = await import('./monitoring');
+      monitoringService.startPeriodicChecks();
+      log('Automated monitoring service started');
+    } catch (error) {
+      console.warn('Could not start monitoring service:', error);
+    }
+
     // Parse and validate port
     const port = parseInt(process.env.PORT || '5000', 10);
     if (isNaN(port) || port < 1 || port > 65535) {
