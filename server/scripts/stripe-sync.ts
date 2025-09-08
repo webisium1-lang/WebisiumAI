@@ -1,0 +1,204 @@
+import Stripe from "stripe";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('STRIPE_SECRET_KEY is required');
+}
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: "2023-10-16",
+});
+
+interface PlanConfig {
+  id: string;
+  name: string;
+  description: string;
+  price: number; // in euros
+  features: string[];
+}
+
+const WEBISIUM_PLANS: PlanConfig[] = [
+  {
+    id: 'classic',
+    name: 'Pack Classic',
+    description: 'Site vitrine avec IA basique - Parfait pour débuter',
+    price: 12,
+    features: [
+      'Site vitrine professionnel',
+      'IA basique pour titres et slogans', 
+      'Jusqu\'à 3 pages',
+      'Support email sous 48h',
+      'Hébergement inclus'
+    ]
+  },
+  {
+    id: 'medium', 
+    name: 'Pack Medium',
+    description: 'Sites illimités avec IA avancée - Pour les entrepreneurs',
+    price: 29,
+    features: [
+      'Sites illimités',
+      'IA avancée pour textes longs et SEO',
+      'Blog intégré',
+      'Formulaires de contact',
+      'Galerie d\'images',
+      'Domaine personnalisé',
+      'Support prioritaire sous 24h'
+    ]
+  },
+  {
+    id: 'big',
+    name: 'Pack Big', 
+    description: 'Solution complète avec e-commerce - Pour les pros',
+    price: 69,
+    features: [
+      'Tout du Pack Medium',
+      'IA PRO avec génération complète',
+      'E-commerce complet',
+      'Drag & drop avancé',
+      'Analytics avancées',
+      'Support chat en direct',
+      'Support téléphone',
+      'Intégrations premium'
+    ]
+  }
+];
+
+class StripeSync {
+  async syncAllPlans(): Promise<Record<string, string>> {
+    console.log('🔄 Starting Stripe synchronization...');
+    
+    const priceIds: Record<string, string> = {};
+    
+    for (const plan of WEBISIUM_PLANS) {
+      try {
+        const priceId = await this.createOrUpdatePlan(plan);
+        priceIds[plan.id] = priceId;
+        console.log(`✅ ${plan.name}: ${priceId}`);
+      } catch (error) {
+        console.error(`❌ Failed to sync ${plan.name}:`, error);
+        throw error;
+      }
+    }
+    
+    console.log('🎉 Stripe synchronization complete!');
+    return priceIds;
+  }
+
+  private async createOrUpdatePlan(plan: PlanConfig): Promise<string> {
+    // Check if product already exists
+    let product = await this.findProductByName(plan.name);
+    
+    if (!product) {
+      // Create new product
+      product = await stripe.products.create({
+        name: plan.name,
+        description: plan.description,
+        metadata: {
+          plan_id: plan.id,
+          source: 'webisium-auto-sync',
+          features: plan.features.join('|')
+        }
+      });
+      console.log(`📦 Created product: ${product.name}`);
+    } else {
+      // Update existing product
+      product = await stripe.products.update(product.id, {
+        name: plan.name,
+        description: plan.description,
+        metadata: {
+          plan_id: plan.id,
+          source: 'webisium-auto-sync',
+          features: plan.features.join('|')
+        }
+      });
+      console.log(`📝 Updated product: ${product.name}`);
+    }
+
+    // Check if price already exists for this product
+    const existingPrice = await this.findPriceForProduct(product.id, plan.price);
+    
+    if (existingPrice && existingPrice.active) {
+      console.log(`💰 Using existing price for ${plan.name}`);
+      return existingPrice.id;
+    }
+
+    // Create new price
+    const price = await stripe.prices.create({
+      product: product.id,
+      unit_amount: plan.price * 100, // Convert euros to cents
+      currency: 'eur',
+      recurring: {
+        interval: 'month'
+      },
+      metadata: {
+        plan_id: plan.id,
+        source: 'webisium-auto-sync'
+      }
+    });
+
+    console.log(`💰 Created price for ${plan.name}: €${plan.price}/month`);
+    return price.id;
+  }
+
+  private async findProductByName(name: string): Promise<Stripe.Product | null> {
+    const products = await stripe.products.list({
+      limit: 100,
+      active: true
+    });
+
+    return products.data.find(p => p.name === name) || null;
+  }
+
+  private async findPriceForProduct(productId: string, expectedAmount: number): Promise<Stripe.Price | null> {
+    const prices = await stripe.prices.list({
+      product: productId,
+      active: true,
+      type: 'recurring'
+    });
+
+    return prices.data.find(p => 
+      p.unit_amount === expectedAmount * 100 && 
+      p.recurring?.interval === 'month'
+    ) || null;
+  }
+
+  async displayPlansInfo() {
+    console.log('\n📋 Webisium Subscription Plans:');
+    console.log('================================');
+    
+    for (const plan of WEBISIUM_PLANS) {
+      console.log(`\n🎯 ${plan.name} - €${plan.price}/mois`);
+      console.log(`   ${plan.description}`);
+      console.log('   Fonctionnalités:');
+      plan.features.forEach(feature => {
+        console.log(`   • ${feature}`);
+      });
+    }
+    console.log('\n================================\n');
+  }
+}
+
+// Export for use in other files
+export const stripeSync = new StripeSync();
+
+// CLI execution
+if (require.main === module) {
+  async function main() {
+    try {
+      await stripeSync.displayPlansInfo();
+      const priceIds = await stripeSync.syncAllPlans();
+      
+      console.log('\n🔧 Environment variables to set:');
+      console.log('===============================');
+      Object.entries(priceIds).forEach(([planId, priceId]) => {
+        console.log(`STRIPE_PRICE_${planId.toUpperCase()}=${priceId}`);
+      });
+      
+    } catch (error) {
+      console.error('❌ Synchronization failed:', error);
+      process.exit(1);
+    }
+  }
+  
+  main();
+}
