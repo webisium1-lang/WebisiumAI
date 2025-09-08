@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, memo } from "react";
 
 interface SitePreviewProps {
   content: {
@@ -20,7 +20,7 @@ interface SitePreviewProps {
   };
 }
 
-export default function SitePreview({ content }: SitePreviewProps) {
+function SitePreview({ content }: SitePreviewProps) {
   const previewHTML = useMemo(() => {
     const blocksHTML = content.blocks.map(block => {
       switch (block.type) {
@@ -81,3 +81,5 @@ export default function SitePreview({ content }: SitePreviewProps) {
     />
   );
 }
+
+export default memo(SitePreview);
