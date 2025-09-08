@@ -452,7 +452,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/sites/:siteId/blog', isAuthenticated, async (req: any, res) => {
+  app.post('/api/sites/:siteId/blog', isAuthenticated, requireActiveSubscription, async (req: any, res) => {
     try {
       const { siteId } = req.params;
       const site = await storage.getSite(siteId);
