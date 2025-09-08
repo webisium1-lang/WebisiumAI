@@ -24,7 +24,8 @@ import {
   Settings,
   LogOut,
   Croissant,
-  MessageSquare
+  MessageSquare,
+  Brain
 } from "lucide-react";
 import type { Site, User } from "@shared/schema";
 
@@ -128,6 +129,16 @@ export default function Dashboard() {
               >
                 <MessageSquare className="w-5 h-5" />
                 <span>Assistant IA</span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/ai-monitoring"
+                className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                data-testid="ai-monitoring-navigation-link"
+              >
+                <Brain className="w-5 h-5" />
+                <span>🤖 Monitoring IA</span>
               </Link>
             </li>
             <li>

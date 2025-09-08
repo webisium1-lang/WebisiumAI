@@ -13,6 +13,7 @@ import SiteEditor from "@/pages/SiteEditor";
 import ShopManager from "@/pages/ShopManager";
 import Chat from "@/pages/Chat";
 import Subscribe from "@/pages/Subscribe";
+import AIMonitoring from "@/pages/AIMonitoring";
 import NotFound from "@/pages/not-found";
 import CookiePolicy from "@/pages/legal/CookiePolicy";
 import TermsOfService from "@/pages/legal/TermsOfService";
@@ -51,6 +52,7 @@ function Router() {
           <Route path="/create/generator/:siteId" component={SiteCreation} />
           <Route path="/site/:id/edit" component={SiteEditor} />
           <Route path="/site/:id/shop" component={ShopManager} />
+          <Route path="/ai-monitoring" component={AIMonitoring} />
         </>
       )}
       <Route component={NotFound} />
