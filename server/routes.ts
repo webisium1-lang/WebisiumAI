@@ -17,6 +17,7 @@ import { geminiService } from "./services/gemini";
 import { anthropicService } from "./services/anthropic";
 import { perplexityService } from "./services/perplexity";
 import { slackService } from "./services/slack";
+import { siteModifier } from "./services/site-modifier";
 import { insertSiteSchema, insertProductSchema, insertBlogPostSchema, insertChatConversationSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -915,6 +916,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(services);
     } catch (error: any) {
       console.error("Erreur vérification services:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // ==========================================
+  // ROUTES MODIFICATION SITE STYLE WIX
+  // ==========================================
+
+  // Modifier un site avec l'IA (style Wix)
+  app.post("/api/ai/modify-site", isAuthenticated, async (req, res) => {
+    try {
+      const { siteId, prompt, currentHtml, currentCss } = req.body;
+      const userId = (req.user as any).id;
+      
+      if (!siteId || !prompt) {
+        return res.status(400).json({ message: "Site ID et prompt requis" });
+      }
+
+      // Vérifier que l'utilisateur possède le site
+      const site = await storage.getSite(siteId);
+      if (!site || site.userId !== userId) {
+        return res.status(403).json({ message: "Site non trouvé ou accès refusé" });
+      }
+
+      // Modifier le site avec l'IA
+      const result = await siteModifier.modifySite(
+        prompt, 
+        currentHtml || site.htmlContent || '', 
+        currentCss || site.cssContent || '',
+        siteId
+      );
+
+      // Sauvegarder les modifications
+      await storage.updateSite(siteId, {
+        htmlContent: result.htmlContent,
+        cssContent: result.cssContent,
+        updatedAt: new Date()
+      });
+      
+      res.json({
+        success: true,
+        htmlContent: result.htmlContent,
+        cssContent: result.cssContent,
+        message: "Site modifié avec succès !"
+      });
+    } catch (error: any) {
+      console.error("Erreur modification site:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Ajouter une extension au site
+  app.post("/api/ai/add-extension", isAuthenticated, async (req, res) => {
+    try {
+      const { siteId, extensionId, currentHtml, currentCss } = req.body;
+      const userId = (req.user as any).id;
+      
+      if (!siteId || !extensionId) {
+        return res.status(400).json({ message: "Site ID et extension ID requis" });
+      }
+
+      // Vérifier que l'utilisateur possède le site
+      const site = await storage.getSite(siteId);
+      if (!site || site.userId !== userId) {
+        return res.status(403).json({ message: "Site non trouvé ou accès refusé" });
+      }
+
+      // Ajouter l'extension
+      const result = await siteModifier.addExtension(
+        extensionId,
+        currentHtml || site.htmlContent || '',
+        currentCss || site.cssContent || ''
+      );
+
+      // Sauvegarder les modifications
+      await storage.updateSite(siteId, {
+        htmlContent: result.htmlContent,
+        cssContent: result.cssContent,
+        updatedAt: new Date()
+      });
+      
+      res.json({
+        success: true,
+        htmlContent: result.htmlContent,
+        cssContent: result.cssContent,
+        message: "Extension ajoutée avec succès !"
+      });
+    } catch (error: any) {
+      console.error("Erreur ajout extension:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Extensions disponibles
+  app.get("/api/ai/extensions", isAuthenticated, async (req, res) => {
+    try {
+      const extensions = [
+        { id: 'contact', name: 'Formulaire Contact', description: 'Formulaire de contact avec envoi email' },
+        { id: 'gallery', name: 'Galerie Photos', description: 'Galerie d\'images responsive' },
+        { id: 'testimonials', name: 'Témoignages', description: 'Section témoignages clients' },
+        { id: 'team', name: 'Équipe', description: 'Présentation de l\'équipe' },
+        { id: 'shop', name: 'Boutique', description: 'E-commerce complet' },
+        { id: 'booking', name: 'Réservations', description: 'Système de réservation' },
+      ];
+      
+      res.json(extensions);
+    } catch (error: any) {
+      console.error("Erreur récupération extensions:", error);
       res.status(500).json({ message: error.message });
     }
   });
