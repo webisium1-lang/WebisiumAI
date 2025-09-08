@@ -507,7 +507,7 @@ export default function SiteEditor() {
                       size="sm"
                       variant="ghost"
                       className="h-6 w-6 p-0"
-                      data-testid={`delete-block-${block.id}`}
+                      data-testid={`move-block-${block.id}`}
                     >
                       <Move className="w-3 h-3" />
                     </Button>
