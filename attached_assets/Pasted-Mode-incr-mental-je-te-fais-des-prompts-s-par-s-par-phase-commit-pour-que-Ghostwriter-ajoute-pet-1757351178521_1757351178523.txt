@@ -1,0 +1,260 @@
+Mode incrémental → je te fais des prompts séparés (par phase/commit) pour que Ghostwriter ajoute petit à petit :
+
+V2 → Stripe vrai paiement + DB + webhooks
+
+V3 → Générateur IA (mock puis OpenAI)
+
+V4 → Éditeur visuel drag & drop
+
+V5 → E-commerce (Big Pack)
+
+V6 → Factures PDF + polish
+
+Mode direct → tu prends le code de la V1 et tu balances un prompt genre “Ajoute toutes les extensions manquantes (IA, éditeur, shop, factures) selon le plan Webisium complet”.
+Le risque c’est que Ghostwriter s’emmêle les pinceaux en une seule passe.
+
+💡 Mon conseil : mode incrémental → ça fait évoluer ton projet proprement, sans tout casser.
+
+Tu veux que je t’écrive les prompts V2 → V6 (un par étape) pour que tu les balances à Ghostwriter au fur et à mesure ?
+
+Vous avez dit :
+tu me le fait le texte 
+ChatGPT a dit :
+
+Parfait. Voilà les prompts prêts à coller dans Replit Ghostwriter pour faire évoluer ta V1 vers une app complète.
+Chaque prompt correspond à une étape (V2 → V6). Colle-les un par un, laisse Ghostwriter coder, puis teste avant de passer au suivant.
+
+🔵 Prompt V2 — Stripe réel + DB + Webhooks
+
+Objectif : passer du paiement simulé à Stripe réel (mode test), ajouter une DB SQLite + Prisma, stocker Users / Subscriptions / Sites, et gérer le webhook Stripe.
+
+Fais :
+
+DB / Prisma
+
+Ajoute Prisma + SQLite.
+
+Schéma minimal :
+
+User(id, email, passwordHash, createdAt)
+
+Subscription(id, userId, plan, status, stripeCustomerId, stripeSubId, createdAt)
+
+Site(id, userId, name, plan, status, jsonContent, createdAt)
+
+Scripts : prisma migrate dev, prisma generate.
+
+Seed optionnel : 1 user test, 3 plans.
+
+Stripe Checkout (abonnement)
+
+Endpoint POST /api/create-checkout-session {planId} → crée une Checkout Session pour abonnement.
+
+Utilise des price_... par plan (Classic/Medium/Big) = variables d’env.
+
+Redirige l’utilisateur vers l’URL retournée par Stripe.
+
+Webhook Stripe
+
+Endpoint POST /api/webhooks/stripe avec vérification de signature (WEBHOOK_SECRET).
+
+Gère checkout.session.completed :
+
+crée/maj Subscription (status=active),
+
+crée un Site “squelette” (vide, status=draft, plan selon le prix),
+
+stocke stripeCustomerId, stripeSubId.
+
+Répond 200 sur succès.
+
+Variables d’env (.env.example)
+
+VITE_STRIPE_PK=pk_test_...
+STRIPE_SECRET=sk_test_...
+WEBHOOK_SECRET=whsec_...
+DATABASE_URL=file:./dev.db
+APP_URL=http://localhost:5173
+PRICE_CLASSIC=price_...
+PRICE_MEDIUM=price_...
+PRICE_BIG=price_...
+
+
+Comportement UI
+
+Après paiement réussi (retour Stripe) → page “Paiement confirmé” → bouton “Créer mon site avec l’IA” → /create/generator?siteId=... (site créé par webhook).
+
+Si pas de webhook en local, prévoir bouton “Simuler succès” qui attache un site à l’utilisateur.
+
+Livrables & tests :
+
+README : config clés Stripe, commande webhook (Stripe CLI) et URL.
+
+Test manuel : inscription → choisir plan → checkout Stripe (test cards) → webhook → vérifier DB Subscription + Site créés → redirection OK.
+
+🟣 Prompt V3 — Générateur IA (texte + structure) + Preview + Save
+
+Objectif : page Générateur IA qui produit la structure et le contenu texte du site à partir d’un brief, preview live, et sauvegarde (JSON + HTML statique).
+
+Fais :
+
+UI /create/generator?siteId=...
+
+Formulaire : Nom d’entreprise, Secteur (select), Services/Produits (textarea), Logo (URL ou upload), Ton (sérieux/friendly), Thème (clair/sombre/couleur).
+
+Bouton “Générer avec l’IA”.
+
+Endpoint IA
+
+POST /api/ai/generate-site → body { siteId, businessName, sector, offerings, tone, theme, logoUrl }.
+
+Si OPENAI_API_KEY présent → appelle OpenAI pour générer :
+
+title, tagline, pages: [{slug, title, blocks:[{type:'hero'|'text'|'gallery'|'cta'|'contact', content:...}]}], seo: {metaTitle, metaDescription}.
+
+Fallback si pas de clé : renvoie un contenu mock stable selon le secteur.
+
+Preview
+
+SitePreview rend le JSON en un HTML (client-side) ou GET /api/sites/:id/html si tu veux le générer côté serveur.
+
+Bouton “Enregistrer & Publier” → POST /api/sites/:siteId/save : persiste JSON + génère HTML statique (fichier en server/storage/sites/{siteId}.html).
+
+Env
+
+OPENAI_API_KEY=sk-...
+
+
+Livrables & tests :
+
+Génère un site pour un “Restaurant italien”.
+
+Vois la preview → Enregistrer & Publier → le site apparaît dans le Dashboard.
+
+Télécharger le HTML (lien “Télécharger”).
+
+🟠 Prompt V4 — Éditeur visuel infini (drag & drop) + IA dans l’éditeur
+
+Objectif : une page Éditeur /site/:id/edit avec drag & drop de blocs, édition inline, sauvegarde auto, et IA intégrée pour aider à rédiger.
+
+Fais :
+
+UI Editor
+
+Layout 3 colonnes :
+
+Gauche : toolbox (blocs : Hero, Texte, Image, Galerie, Formulaire, CTA, FAQ, Témoignages).
+
+Centre : Canvas (aperçu de la page sélectionnée).
+
+Droite : panel de propriétés (couleurs, polices, marges, SEO pour la page).
+
+Utilise dnd-kit ou react-beautiful-dnd pour réordonner blocs.
+
+Édition
+
+Texte inline (contenteditable), upload image (mock ok), galerie (urls), formulaire simple (nom, email, message).
+
+Bouton “Générer texte IA” sur un bloc Texte : appelle POST /api/ai/generate-block { siteId, pageSlug, blockId, goal, tone, length } → remplace contenu.
+
+Sauvegarde
+
+Auto-save toutes les 10s et sur action “Sauvegarder”.
+
+Versioning simple : garde 5 dernières versions (table SiteVersion(siteId, json, createdAt)).
+
+Publication
+
+Bouton Publier → régénère le HTML statique server/storage/sites/{siteId}.html.
+
+Bouton Voir en ligne ouvre la version publiée.
+
+Tests :
+
+Ajouter bloc Texte, générer contenu IA, bouger l’ordre, sauvegarder, publier, vérifier rendu.
+
+🟢 Prompt V5 — E-commerce (Big Pack) : produits, checkout, stats
+
+Objectif : activer la boutique pour les sites Big Pack : CRUD produits, IA fiches produits, commandes, paiement Stripe (one-off), stats.
+
+Fais :
+
+DB
+
+Tables :
+
+Product(id, siteId, title, description, price, imagesJSON, stock, createdAt)
+
+Order(id, siteId, email, itemsJSON, total, stripePaymentIntentId, status, createdAt)
+
+UI /site/:id/shop
+
+Liste produits + bouton Ajouter produit (form).
+
+Bouton “IA → Générer description” pour remplir la description optimisée SEO.
+
+Upload multi-images (URLs ok pour MVP).
+
+Checkout côté client (site public)
+
+Page /s/:siteId/p/:productId (public) avec bouton Acheter → POST /api/shop/create-checkout-session (Stripe Payment), puis redirect.
+
+Webhook payment_intent.succeeded → crée Order (status=paid).
+
+Stats
+
+Dashboard “Ventes” : CA, nb commandes, best-sellers (agrégations simples).
+
+Tests :
+
+Créer 2 produits → acheter en “test mode” → vérifier Webhook crée une commande → stats OK.
+
+🔴 Prompt V6 — Factures PDF + Blog avancé (IA + planning) + Polish
+
+Objectif : générer factures PDF pour abonnements et/ou commandes ; Blog avancé avec IA (rédaction + SEO + planification) ; finitions (polish, README).
+
+Fais :
+
+Factures PDF
+
+Table Invoice(id, userId, siteId?, type: 'subscription'|'order', amount, currency, periodStart?, periodEnd?, stripeInvoiceId?, createdAt)
+
+Webhook Stripe invoice.paid → crée une Invoice liée à la Subscription.
+
+Endpoint GET /api/invoices/:id/pdf → génère un PDF (pdfkit ou html-pdf) avec : logo Webisium, infos client, ligne(s) de facturation, totaux, date.
+
+Page /dashboard/invoices : liste + bouton Télécharger PDF.
+
+Blog avancé (/site/:id/blog)
+
+CRUD Articles : Post(id, siteId, title, slug, content, metaTitle, metaDescription, status:draft|published, publishAt)
+
+IA Rédaction : POST /api/ai/generate-post { topic, keywords[], length, tone } → remplit title, content, meta.
+
+Planification : champ publishAt + job scheduler simple (cron-like avec node setInterval pour MVP) qui publie à l’heure.
+
+Polish & Sécurité
+
+Protected routes, vérif ownership (userId === site.userId).
+
+Sanitization contenus (DOMPurify côté client pour preview si besoin).
+
+Toasts UX, états de chargement, erreurs claires.
+
+README final
+
+Instructions complètes d’install, env vars, migrations, Stripe webhooks, OpenAI, test pas-à-pas (sign up → choose plan → pay → generate → edit → publish → buy product → invoice pdf).
+
+Tests :
+
+Payer abonnement test → voir facture dans /dashboard/invoices → la télécharger.
+
+Créer article IA → planifier à +2min → publication auto → visible dans “site public”.
+
+⚙️ Tip général à donner à Ghostwriter (à garder sous la main)
+
+Si une clé ou un service externe manque, basculer en mode mock propre (retours déterministes) pour que l’UI reste testable.
+
+Toujours documenter dans le README chaque endpoint, les commandes utiles et les chemins de fichiers générés (ex : server/storage/sites/{siteId}.html).
+
+Faire des commits par étape avec une checklist dans le message de commit.
