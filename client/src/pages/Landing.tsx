@@ -89,7 +89,7 @@ export default function Landing() {
                 className="bg-primary text-primary-foreground hover:opacity-90 w-full sm:w-auto"
                 data-testid="cta-main"
               >
-                Créez votre site maintenant — essai gratuit
+                Créez votre site maintenant
               </Button>
               <Button 
                 onClick={scrollToPricing}
