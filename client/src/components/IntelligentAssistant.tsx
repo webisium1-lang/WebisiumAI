@@ -13,7 +13,7 @@ import {
   Brain, 
   Sparkles, 
   Globe, 
-  Memory, 
+  Database, 
   Search,
   MessageSquare,
   Send,
@@ -359,7 +359,7 @@ Comment puis-je vous aider aujourd'hui ?`,
                 <Sparkles className="w-4 h-4" />
               </TabsTrigger>
               <TabsTrigger value="memory">
-                <Memory className="w-4 h-4" />
+                <Database className="w-4 h-4" />
               </TabsTrigger>
             </TabsList>
             
