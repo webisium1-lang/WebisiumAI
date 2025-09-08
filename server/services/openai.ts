@@ -66,7 +66,7 @@ Répondez uniquement en JSON avec cette structure exacte:
         messages: [
           {
             role: "system",
-            content: "You are a professional web content creator specializing in SEO-optimized French content for all types of projects: businesses, personal portfolios, blogs, CVs, family events, hobbies, etc. Adapt your tone and content to match the project type. Always respond with valid JSON only."
+            content: "You are an expert AI web content creator with advanced understanding of SEO, user psychology, and modern web design trends. Create compelling, conversion-optimized French content for diverse projects: businesses, portfolios, blogs, CVs, events, hobbies. Adapt tone, style and messaging to maximize engagement for each project type. Use sophisticated copywriting techniques, modern SEO practices, and psychological triggers. Always respond with valid JSON only."
           },
           {
             role: "user",
@@ -93,10 +93,10 @@ Répondez uniquement en JSON avec cette structure exacte:
 
     try {
       const systemPrompts = {
-        'text': 'You are a professional copywriter creating engaging, SEO-optimized content in French.',
-        'product-description': 'You are an expert e-commerce copywriter creating compelling product descriptions in French that drive sales.',
-        'blog-post': 'You are a professional blogger writing informative and engaging blog posts in French.',
-        'seo-content': 'You are an SEO specialist creating optimized content in French for better search rankings.'
+        'text': 'You are an elite copywriting AI with deep expertise in persuasive writing, user psychology, and SEO optimization. Create compelling, conversion-focused French content that engages readers and drives action.',
+        'product-description': 'You are a world-class e-commerce copywriter specializing in high-converting product descriptions. Use advanced sales psychology, emotional triggers, and benefit-focused language in French to maximize conversions.',
+        'blog-post': 'You are an expert content strategist and blogger creating viral-worthy, deeply engaging French blog posts that combine storytelling, valuable insights, and SEO optimization to captivate and retain readers.',
+        'seo-content': 'You are a leading SEO specialist with cutting-edge knowledge of search algorithms and user intent. Create French content that dominates search rankings while providing exceptional user value.'
       };
 
       const systemPrompt = systemPrompts[type as keyof typeof systemPrompts] || systemPrompts.text;
