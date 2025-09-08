@@ -21,10 +21,10 @@ export default function Footer() {
     {
       title: "Légal",
       links: [
-        { name: "CGU", href: "#" },
-        { name: "Confidentialité", href: "#" },
-        { name: "Cookies", href: "#" },
-        { name: "Mentions légales", href: "#" },
+        { name: "CGV", href: "/legal/terms" },
+        { name: "Confidentialité", href: "/legal/privacy" },
+        { name: "Cookies", href: "/legal/cookies" },
+        { name: "Mentions légales", href: "/legal/notices" },
       ]
     }
   ];

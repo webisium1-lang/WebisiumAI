@@ -14,6 +14,11 @@ import ShopManager from "@/pages/ShopManager";
 import Chat from "@/pages/Chat";
 import Subscribe from "@/pages/Subscribe";
 import NotFound from "@/pages/not-found";
+import CookiePolicy from "@/pages/legal/CookiePolicy";
+import TermsOfService from "@/pages/legal/TermsOfService";
+import PrivacyPolicy from "@/pages/legal/PrivacyPolicy";
+import LegalNotices from "@/pages/legal/LegalNotices";
+import { CookieBanner } from "@/components/CookieBanner";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -28,6 +33,12 @@ function Router() {
 
   return (
     <Switch>
+      {/* Pages légales accessibles à tous */}
+      <Route path="/legal/cookies" component={CookiePolicy} />
+      <Route path="/legal/terms" component={TermsOfService} />
+      <Route path="/legal/privacy" component={PrivacyPolicy} />
+      <Route path="/legal/notices" component={LegalNotices} />
+      
       {!isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
@@ -55,6 +66,7 @@ function App() {
           <TooltipProvider>
             <Toaster />
             <Router />
+            <CookieBanner />
           </TooltipProvider>
         </ThemeProvider>
       </QueryClientProvider>

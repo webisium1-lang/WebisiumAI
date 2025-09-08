@@ -125,7 +125,7 @@ export default function TermsOfService() {
               <h4 className="font-semibold">5.2 Garanties</h4>
               <p>
                 Nous garantissons un taux de disponibilité de 99,9% pour nos services. 
-                En cas de panne prolongée (>4h), nous appliquons un avoir proportionnel sur votre abonnement.
+                En cas de panne prolongée (plus de 4h), nous appliquons un avoir proportionnel sur votre abonnement.
               </p>
 
               <h4 className="font-semibold">5.3 Contact SAV</h4>
