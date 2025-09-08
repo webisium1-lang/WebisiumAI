@@ -209,9 +209,6 @@ Répondez uniquement en JSON avec cette structure exacte:
       seoTitle: `${params.businessName} | ${template.tagline}`,
       seoDescription: `Découvrez ${params.businessName}, leader dans ${params.description}. Innovation, qualité et excellence au service de votre succès.`,
       services: template.services,
-      hero: template.hero || `Bienvenue chez ${params.businessName}, votre partenaire d'excellence.`,
-      cta: template.cta || "Commencer Maintenant",
-      socialProof: template.socialProof || "⭐ Clients satisfaits depuis 2020",
       pages: [
         {
           slug: "accueil",
