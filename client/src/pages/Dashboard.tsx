@@ -26,7 +26,8 @@ import {
   Croissant,
   MessageSquare,
   Brain,
-  Cog
+  Cog,
+  Shield
 } from "lucide-react";
 import type { Site, User } from "@shared/schema";
 
@@ -150,6 +151,16 @@ export default function Dashboard() {
               >
                 <Cog className="w-5 h-5" />
                 <span>⚙️ App Manager</span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/admin"
+                className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                data-testid="admin-panel-navigation-link"
+              >
+                <Shield className="w-5 h-5" />
+                <span>👑 Admin Panel</span>
               </Link>
             </li>
             <li>

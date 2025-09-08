@@ -15,6 +15,7 @@ import Chat from "@/pages/Chat";
 import Subscribe from "@/pages/Subscribe";
 import AIMonitoring from "@/pages/AIMonitoring";
 import AppManager from "@/pages/AppManager";
+import AdminPanel from "@/pages/AdminPanel";
 import NotFound from "@/pages/not-found";
 import CookiePolicy from "@/pages/legal/CookiePolicy";
 import TermsOfService from "@/pages/legal/TermsOfService";
@@ -55,6 +56,7 @@ function Router() {
           <Route path="/site/:id/shop" component={ShopManager} />
           <Route path="/ai-monitoring" component={AIMonitoring} />
           <Route path="/app-manager" component={AppManager} />
+          <Route path="/admin" component={AdminPanel} />
         </>
       )}
       <Route component={NotFound} />

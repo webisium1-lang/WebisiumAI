@@ -26,6 +26,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
+import { ADMIN_EMAILS, isAdmin } from "./utils/adminUtils";
 
 // Interface for storage operations
 export interface IStorage {
@@ -98,6 +99,18 @@ export class DatabaseStorage implements IStorage {
     
     const existingUser = await this.getUser(userId);
     
+    // Vérifier si c'est un email administrateur et appliquer les privilèges
+    if (userData.email && ADMIN_EMAILS.includes(userData.email.toLowerCase())) {
+      userData = {
+        ...userData,
+        role: 'super_admin',
+        isUnlimited: true,
+        currentPlan: 'big', // Plan maximum pour les admins
+        subscriptionStatus: 'active',
+        freeUsagesLeft: 999999, // Usages illimités
+      };
+    }
+    
     if (existingUser) {
       const [updatedUser] = await db
         .update(users)
@@ -112,6 +125,39 @@ export class DatabaseStorage implements IStorage {
       .values(userData)
       .returning();
     return user;
+  }
+
+  // Nouvelle fonction pour promouvoir un utilisateur en administrateur
+  async promoteToAdmin(userId: string): Promise<User> {
+    const [user] = await db
+      .update(users)
+      .set({
+        role: 'super_admin',
+        isUnlimited: true,
+        currentPlan: 'big',
+        subscriptionStatus: 'active',
+        freeUsagesLeft: 999999,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    if (!user) {
+      throw new Error("Utilisateur non trouvé");
+    }
+    
+    return user;
+  }
+
+  // Fonction pour mettre à jour le statut d'un utilisateur par email
+  async updateUserStatusByEmail(email: string, updates: Partial<User>): Promise<User | null> {
+    const [user] = await db
+      .update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.email, email))
+      .returning();
+    
+    return user || null;
   }
 
   async updateUserStripeInfo(userId: string, stripeCustomerId: string, stripeSubscriptionId?: string): Promise<User> {
