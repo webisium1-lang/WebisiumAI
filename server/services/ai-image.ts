@@ -46,8 +46,8 @@ export class AIImageService {
     // Vérifier les limites de tokens
     const canGenerate = await this.checkTokenAvailability(user);
     if (!canGenerate) {
-      const planTokens = this.getTokenLimitForPlan(user.currentPlan);
-      throw new Error(`Limite de génération atteinte pour le plan ${user.currentPlan}. Limite: ${planTokens} tokens par mois.`);
+      const planTokens = this.getTokenLimitForPlan(user.currentPlan || 'classic');
+      throw new Error(`Limite de génération atteinte pour le plan ${user.currentPlan || 'classic'}. Limite: ${planTokens} tokens par mois.`);
     }
 
     try {
