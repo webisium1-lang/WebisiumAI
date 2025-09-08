@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import PricingCard from "@/components/PricingCard";
+import PricingCardWithAuth from "@/components/PricingCardWithAuth";
 import AuthModal from "@/components/AuthModal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -167,7 +167,7 @@ export default function Landing() {
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-8 max-w-7xl mx-auto">
-            <PricingCard
+            <PricingCardWithAuth
               title="Classic"
               price="12"
               currency="€"
@@ -181,12 +181,13 @@ export default function Landing() {
               ]}
               buttonText="Choisir ce pack"
               buttonVariant="secondary"
-              onSelect={() => setShowAuthModal(true)}
+              planId="classic"
+              onAuthRequired={() => setShowAuthModal(true)}
               className="pricing-classic"
               data-testid="pricing-classic"
             />
             
-            <PricingCard
+            <PricingCardWithAuth
               title="Medium"
               price="29"
               currency="€"
@@ -202,13 +203,14 @@ export default function Landing() {
               ]}
               buttonText="Choisir ce pack"
               buttonVariant="default"
-              onSelect={() => setShowAuthModal(true)}
+              planId="medium"
+              onAuthRequired={() => setShowAuthModal(true)}
               className="pricing-medium transform scale-105"
               popular={true}
               data-testid="pricing-medium"
             />
             
-            <PricingCard
+            <PricingCardWithAuth
               title="Big"
               price="69"
               currency="€"
@@ -224,7 +226,8 @@ export default function Landing() {
               ]}
               buttonText="Choisir ce pack"
               buttonVariant="destructive"
-              onSelect={() => setShowAuthModal(true)}
+              planId="big"
+              onAuthRequired={() => setShowAuthModal(true)}
               className="pricing-big"
               data-testid="pricing-big"
             />
