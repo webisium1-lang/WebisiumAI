@@ -331,16 +331,16 @@ Répondez uniquement en JSON avec cette structure exacte:
 
         // E-commerce functionality
         function addToCart(productId, productName, price) {
-            alert(`${productName} ajouté au panier (${price}€)! Commande directe disponible.`);
+            alert(productName + ' ajouté au panier (' + price + '€)! Commande directe disponible.');
         }
 
         function buyNow(productId, productName, price) {
             // Integration Stripe directe pour achat immédiat
             if (window.Stripe) {
                 // Redirection vers page de paiement Stripe
-                window.location.href = `/checkout?product=${productId}&name=${encodeURIComponent(productName)}&price=${price}`;
+                window.location.href = '/checkout?product=' + productId + '&name=' + encodeURIComponent(productName) + '&price=' + price;
             } else {
-                alert(`Achat immédiat de ${productName} (${price}€) - Redirection vers le paiement...`);
+                alert('Achat immédiat de ' + productName + ' (' + price + '€) - Redirection vers le paiement...');
             }
         }
     </script>
