@@ -22,8 +22,8 @@
   --primary: hsl(165.65, 26.44%, 65.88%);
   --sidebar: hsl(180, 6.6667%, 97.0588%);
   --spacing: 0.25rem;
-  --font-mono: 'IBM Plex Mono', monospace;
-  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'Architects Daughter', sans-serif;
+  --font-sans: 'Space Mono', monospace;
   --secondary: hsl(0, 0%, 8.24%);
   --shadow-lg: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373% / 0.00), 0px 4px 6px -1px hsl(202.8169, 89.1213%, 53.1373% / 0.00);
   --shadow-md: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373% / 0.00), 0px 2px 4px -1px hsl(202.8169, 89.1213%, 53.1373% / 0.00);
@@ -31,7 +31,7 @@
   --shadow-xl: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373% / 0.00), 0px 8px 10px -1px hsl(202.8169, 89.1213%, 53.1373% / 0.00);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373% / 0.00);
   --background: hsl(70.91, 21.57%, 90%);
-  --font-serif: 'Source Serif Pro', serif;
+  --font-serif: 'Plus Jakarta Sans', sans-serif;
   --foreground: hsl(0, 0%, 8.24%);
   --shadow-2xl: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373% / 0.00);
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169, 89.1213%, 53.1373% / 0.00);
