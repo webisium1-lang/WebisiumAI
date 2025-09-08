@@ -7,6 +7,10 @@ import { stripeService } from "./services/stripe";
 import { openaiService } from "./services/openai";
 import { pdfService } from "./services/pdf";
 import { usageTracker } from "./services/usageTracking";
+import { adaptiveAI } from "./services/adaptive-ai";
+import { performanceOptimizer } from "./services/performance-optimizer";
+import { featureGenerator } from "./services/feature-generator";
+import { exclusiveContent } from "./services/exclusive-content";
 import { insertSiteSchema, insertProductSchema, insertBlogPostSchema, insertChatConversationSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -576,6 +580,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error.message });
     }
   });
+
+  // ==========================================
+  // ROUTES IA ADAPTATIVE & OPTIMISATION TEMPS RÉEL
+  // ==========================================
+
+  // Dashboard IA Adaptative
+  app.get("/api/ai/dashboard", isAuthenticated, async (req, res) => {
+    try {
+      const insights = await adaptiveAI.getLatestInsights();
+      const performanceMetrics = await adaptiveAI.getPerformanceMetrics();
+      const satisfactionTrends = await adaptiveAI.getUserSatisfactionTrends();
+      
+      res.json({
+        insights,
+        performanceMetrics,
+        satisfactionTrends,
+        timestamp: new Date()
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur dashboard IA: " + error.message });
+    }
+  });
+
+  // Métriques de performance temps réel
+  app.get("/api/performance/metrics", isAuthenticated, async (req, res) => {
+    try {
+      const metrics = performanceOptimizer.getMetrics();
+      const optimizationHistory = performanceOptimizer.getOptimizationHistory();
+      const performanceScore = performanceOptimizer.getPerformanceScore();
+      
+      res.json({
+        metrics,
+        optimizationHistory,
+        performanceScore,
+        status: "running"
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur métriques: " + error.message });
+    }
+  });
+
+  // Fonctionnalités auto-générées
+  app.get("/api/features/auto", isAuthenticated, async (req, res) => {
+    try {
+      const enabledFeatures = featureGenerator.getEnabledFeatures();
+      const availableFeatures = featureGenerator.getAvailableFeatures();
+      const usageStats = featureGenerator.getFeatureUsageStats();
+      
+      res.json({
+        enabled: enabledFeatures,
+        available: availableFeatures,
+        usage: usageStats,
+        total: availableFeatures.length
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur fonctionnalités: " + error.message });
+    }
+  });
+
+  // Contenu exclusif
+  app.get("/api/content/exclusive", isAuthenticated, async (req, res) => {
+    try {
+      const { level, category } = req.query;
+      
+      let templates = exclusiveContent.getExclusiveTemplates(level as string);
+      if (category) {
+        templates = exclusiveContent.getTemplatesByCategory(category as string);
+      }
+      
+      const trends = exclusiveContent.getTopTrends();
+      const stats = exclusiveContent.getContentGenerationStats();
+      
+      res.json({
+        templates,
+        trends,
+        stats,
+        exclusivity: {
+          premium: templates.filter(t => t.exclusivityLevel === 'premium').length,
+          vip: templates.filter(t => t.exclusivityLevel === 'vip').length,
+          ultra: templates.filter(t => t.exclusivityLevel === 'ultra').length
+        }
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Erreur contenu exclusif: " + error.message });
+    }
+  });
+
+  console.log('✅ Routes IA Adaptative enregistrées');
 
   const httpServer = createServer(app);
   return httpServer;
