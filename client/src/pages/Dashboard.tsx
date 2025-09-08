@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
@@ -21,7 +21,8 @@ import {
   FileText,
   Settings,
   LogOut,
-  Croissant
+  Croissant,
+  MessageSquare
 } from "lucide-react";
 import type { Site, User } from "@shared/schema";
 
@@ -115,6 +116,16 @@ export default function Dashboard() {
                 <Home className="w-5 h-5" />
                 <span>Vue d'ensemble</span>
               </div>
+            </li>
+            <li>
+              <Link
+                href="/chat"
+                className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                data-testid="chat-navigation-link"
+              >
+                <MessageSquare className="w-5 h-5" />
+                <span>Assistant IA</span>
+              </Link>
             </li>
             <li>
               <div className="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground">

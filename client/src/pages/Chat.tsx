@@ -241,7 +241,7 @@ export default function Chat() {
                         {conversation.title || "New conversation"}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(conversation.createdAt).toLocaleDateString()}
+                        {conversation.createdAt ? new Date(conversation.createdAt).toLocaleDateString() : 'Recently'}
                       </p>
                     </div>
                     <Button
