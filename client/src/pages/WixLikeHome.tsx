@@ -137,6 +137,7 @@ export default function WixLikeHome() {
           </div>
         </div>
       </div>
+      </div>
       
       {/* Générateur IA */}
       <div className="container mx-auto px-6 py-12">
