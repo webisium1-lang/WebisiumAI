@@ -950,8 +950,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Sauvegarder les modifications
       await storage.updateSite(siteId, {
-        content: result.htmlContent,
-        updatedAt: new Date()
+        content: result.htmlContent
       });
       
       res.json({
@@ -970,7 +969,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/add-extension", isAuthenticated, async (req, res) => {
     try {
       const { siteId, extensionId, currentHtml, currentCss } = req.body;
-      const userId = (req.user as any).id;
+      const userId = (req.user as any).claims.sub;
       
       if (!siteId || !extensionId) {
         return res.status(400).json({ message: "Site ID et extension ID requis" });
@@ -985,14 +984,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Ajouter l'extension
       const result = await siteModifier.addExtension(
         extensionId,
-        currentHtml || site.htmlContent || '',
-        currentCss || site.cssContent || ''
+        currentHtml || site.content || '',
+        currentCss || site.content || ''
       );
 
       // Sauvegarder les modifications
       await storage.updateSite(siteId, {
-        content: result.htmlContent,
-        updatedAt: new Date()
+        content: result.htmlContent
       });
       
       res.json({
@@ -1211,7 +1209,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour vérifier le statut administrateur
   app.get("/api/admin/status", isAuthenticated, async (req, res) => {
     try {
-      const user = await storage.getUser(req.user!.id);
+      const user = await storage.getUser(req.user!.claims.sub);
       
       if (!user) {
         return res.status(404).json({ message: "Utilisateur non trouvé" });
@@ -1260,7 +1258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour obtenir les limites utilisateur actuelles
   app.get("/api/user/limits", isAuthenticated, async (req, res) => {
     try {
-      const user = await storage.getUser(req.user!.id);
+      const user = await storage.getUser(req.user!.claims.sub);
       
       if (!user) {
         return res.status(404).json({ message: "Utilisateur non trouvé" });
