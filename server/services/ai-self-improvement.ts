@@ -361,7 +361,7 @@ class AISelfImprovementService {
     
     try {
       // Analyse immédiate (non-bloquante)
-      this.performAutoAnalysis().catch(error => {
+      this.performAutoAnalysis().catch((error: any) => {
         console.warn('❌ Première analyse IA échouée:', error.message);
       });
       
@@ -370,11 +370,11 @@ class AISelfImprovementService {
         console.log('⏰ Analyse IA périodique déclenchée...');
         try {
           await this.performAutoAnalysis();
-        } catch (error) {
+        } catch (error: any) {
           console.warn('❌ Analyse IA périodique échouée:', error.message);
         }
       }, 60 * 60 * 1000); // 1 heure
-    } catch (error) {
+    } catch (error: any) {
       console.error('❌ Impossible de démarrer l\'analyse périodique:', error);
       throw error;
     }
