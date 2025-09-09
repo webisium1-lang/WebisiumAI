@@ -8,6 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import PricingCardWithAuth from '@/components/PricingCardWithAuth';
+import AuthModal from '@/components/AuthModal';
 import { 
   Sparkles, 
   Zap, 
@@ -45,6 +47,7 @@ export default function WixLikeHome() {
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [businessName, setBusinessName] = useState('');
   const [step, setStep] = useState(1);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   
   // Mutation pour créer le site
   const createSiteMutation = useMutation({
@@ -278,6 +281,85 @@ export default function WixLikeHome() {
           </Card>
         </div>
         
+        {/* Pricing Section */}
+        <div className="mt-20">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Choisissez votre pack
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Des solutions adaptées à tous vos projets : entreprises, portfolios personnels, blogs, CV, ou toute autre passion que vous souhaitez partager.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8 max-w-7xl mx-auto">
+            <PricingCardWithAuth
+              title="Classic"
+              price="12"
+              currency="€"
+              period="/mois"
+              features={[
+                "Site vitrine ou portfolio (3 pages)",
+                "IA basique : titres & slogans personnalisés",
+                "Upload logo/photo + choix de thème (3 templates)",
+                "Export HTML (.zip) + hébergement monsite.webisium.io",
+                "Support email (48h)"
+              ]}
+              buttonText="Choisir ce pack"
+              buttonVariant="secondary"
+              planId="classic"
+              onAuthRequired={() => setShowAuthModal(true)}
+              className="pricing-classic"
+              data-testid="pricing-classic"
+            />
+            
+            <PricingCardWithAuth
+              title="Medium"
+              price="29"
+              currency="€"
+              period="/mois"
+              features={[
+                "Tout Classic, plus :",
+                "Pages illimitées",
+                "IA avancée : textes longs + SEO personnalisé",
+                "Formulaires de contact & galeries photo",
+                "Blog personnel/professionnel (gestion articles)",
+                "Hébergement + domaine personnalisé (setup guidé)",
+                "Support prioritaire (<24h)"
+              ]}
+              buttonText="Choisir ce pack"
+              buttonVariant="default"
+              planId="medium"
+              onAuthRequired={() => setShowAuthModal(true)}
+              className="pricing-medium transform scale-105"
+              popular={true}
+              data-testid="pricing-medium"
+            />
+            
+            <PricingCardWithAuth
+              title="Big"
+              price="69"
+              currency="€"
+              period="/mois"
+              features={[
+                "Tout Medium, plus :",
+                "IA PRO : génération complète site/portfolio en 1 clic (textes + images)",
+                "Éditeur visual drag & drop illimité",
+                "E-commerce complet ou portfolio avancé (paiements Stripe)",
+                "Blog avancé avec génération IA + planification",
+                "Facturation automatique & gestion professionnelle",
+                "Support chat en direct"
+              ]}
+              buttonText="Choisir ce pack"
+              buttonVariant="destructive"
+              planId="big"
+              onAuthRequired={() => setShowAuthModal(true)}
+              className="pricing-big"
+              data-testid="pricing-big"
+            />
+          </div>
+        </div>
+
         {/* Call to Action */}
         <div className="mt-16 text-center">
           <h2 className="text-3xl font-bold text-gray-900 mb-4">
@@ -289,7 +371,7 @@ export default function WixLikeHome() {
           
           {!user && (
             <Button 
-              onClick={() => window.location.href = '/api/login'} 
+              onClick={() => setShowAuthModal(true)} 
               size="lg" 
               className="text-lg px-8 py-4"
             >
@@ -299,6 +381,11 @@ export default function WixLikeHome() {
           )}
         </div>
       </div>
+      
+      <AuthModal 
+        isOpen={showAuthModal} 
+        onClose={() => setShowAuthModal(false)} 
+      />
     </div>
   );
 }
