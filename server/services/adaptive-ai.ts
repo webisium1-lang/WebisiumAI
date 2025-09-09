@@ -209,7 +209,9 @@ export class AdaptiveAIService {
   // AUTO-OPTIMISATION INTELLIGENTE
   async autoOptimize() {
     const insights = await this.generateInsights();
-    const autoImplementable = insights.filter(i => i.autoImplementable && i.priority !== 'low');
+    // Ensure insights is always an array
+    const insightsArray = Array.isArray(insights) ? insights : [];
+    const autoImplementable = insightsArray.filter(i => i.autoImplementable && i.priority !== 'low');
 
     for (const insight of autoImplementable) {
       await this.implementInsight(insight);
