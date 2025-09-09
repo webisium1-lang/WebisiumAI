@@ -107,7 +107,7 @@ export default function WixLikeHome() {
           
           <div className="flex items-center justify-center gap-4 mb-8">
             <Badge variant="secondary" className="px-4 py-2">
-              <Magic className="w-4 h-4 mr-2" />
+              <Sparkles className="w-4 h-4 mr-2" />
               IA Génération
             </Badge>
             <Badge variant="secondary" className="px-4 py-2">
@@ -243,7 +243,7 @@ export default function WixLikeHome() {
           <Card className="text-center">
             <CardContent className="p-6">
               <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Magic className="w-8 h-8 text-blue-600" />
+                <Sparkles className="w-8 h-8 text-blue-600" />
               </div>
               <h3 className="text-xl font-semibold mb-2">Génération IA</h3>
               <p className="text-gray-600">
