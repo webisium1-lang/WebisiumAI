@@ -8,7 +8,7 @@ import { openaiService } from "./services/openai";
 import { pdfService } from "./services/pdf";
 import { usageTracker } from "./services/usageTracking";
 import { adaptiveAI } from "./services/adaptive-ai";
-import { performanceOptimizer } from "./services/performance-optimizer";
+// import { performanceOptimizer } from "./services/performance-optimizer"; // Disabled for debugging
 import { featureGenerator } from "./services/feature-generator";
 import { exclusiveContent } from "./services/exclusive-content";
 import { aiImageService } from "./services/ai-image";
@@ -611,18 +611,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Métriques de performance temps réel
+  // Métriques de performance temps réel (disabled for debugging)
   app.get("/api/performance/metrics", isAuthenticated, async (req, res) => {
     try {
-      const metrics = performanceOptimizer.getMetrics();
-      const optimizationHistory = performanceOptimizer.getOptimizationHistory();
-      const performanceScore = performanceOptimizer.getPerformanceScore();
+      // const metrics = performanceOptimizer.getMetrics();
+      // const optimizationHistory = performanceOptimizer.getOptimizationHistory();
+      // const performanceScore = performanceOptimizer.getPerformanceScore();
       
       res.json({
-        metrics,
-        optimizationHistory,
-        performanceScore,
-        status: "running"
+        metrics: {},
+        optimizationHistory: [],
+        performanceScore: 0,
+        status: "disabled"
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur métriques: " + error.message });
@@ -1148,7 +1148,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🧹 Cache vidé par ${(req.user as any)?.email}`);
       
       // Vider les caches des services
-      performanceOptimizer.getCachedResult('clear-all');
+      // performanceOptimizer.getCachedResult('clear-all'); // Disabled for debugging
       
       res.json({ 
         success: true, 
