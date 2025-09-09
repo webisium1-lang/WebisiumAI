@@ -284,7 +284,7 @@ export default function SiteBuilderEditor({ siteId }: SiteBuilderEditorProps) {
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-sm">
-                      <Magic className="w-4 h-4" />
+                      <Sparkles className="w-4 h-4" />
                       Assistant IA
                     </CardTitle>
                   </CardHeader>
