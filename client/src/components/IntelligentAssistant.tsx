@@ -84,13 +84,13 @@ export default function IntelligentAssistant() {
       const response = await apiRequest('POST', '/api/ai/intelligent/generate', { prompt, context });
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       const aiMessage: Message = {
         id: `ai-${Date.now()}`,
         type: 'ai',
-        content: data.content,
+        content: data.content || 'Contenu généré',
         timestamp: new Date(),
-        context: data.context
+        context: data.context || {}
       };
       setMessages(prev => [...prev, aiMessage]);
       toast({
@@ -112,13 +112,13 @@ export default function IntelligentAssistant() {
       const response = await apiRequest('POST', '/api/ai/search', { query, domain });
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       const aiMessage: Message = {
         id: `search-${Date.now()}`,
         type: 'ai',
-        content: `🔍 **Résultats de recherche pour: "${data.query}"**\n\n${data.results}`,
+        content: `🔍 **Résultats de recherche pour: "${data.query || searchQuery}"**\n\n${data.results || 'Aucun résultat trouvé'}`,
         timestamp: new Date(),
-        context: { type: 'search', query: data.query }
+        context: { type: 'search', query: data.query || searchQuery }
       };
       setMessages(prev => [...prev, aiMessage]);
       toast({
@@ -140,7 +140,7 @@ export default function IntelligentAssistant() {
       const response = await apiRequest('POST', '/api/ai/create-complete-site', { businessDescription });
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       toast({
         title: "🚀 Site créé automatiquement !",
         description: `Site "${data.site.title}" généré par l'IA`,
