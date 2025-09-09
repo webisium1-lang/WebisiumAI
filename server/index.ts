@@ -1,43 +1,37 @@
-import express, { Request, Response, NextFunction } from "express";
-import bodyParser from "body-parser";
+import express, { type Request, type Response, type NextFunction } from "express";
+import { setupVite, serveStatic } from "./vite";
 import { registerRoutes } from "./routes-simple";
-import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: false }));
 
+// Debug function for logging
+const log = (message: string) => {
+  console.log(`[${new Date().toISOString()}] ${message}`);
+};
+
+// Basic middleware
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// CORS middleware
 app.use((req, res, next) => {
-  const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+  
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(200);
+  } else {
+    next();
+  }
+});
 
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
-  };
-
-  res.on("finish", () => {
-    const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
-
-      log(logLine);
-    }
-  });
-
+// Request logging middleware (simple)
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.path}`);
   next();
 });
 
-// Enhanced startup with comprehensive error handling
 async function startServer() {
   try {
     log('Starting server initialization...');
@@ -46,7 +40,7 @@ async function startServer() {
     const server = await registerRoutes(app);
     log('Routes registered successfully');
 
-    // Enhanced error handling middleware
+    // Basic error handling middleware
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
@@ -71,36 +65,6 @@ async function startServer() {
       log('Setting up static file serving for production...');
       serveStatic(app);
       log('Static file serving configured');
-    }
-
-    // Start monitoring service in background with delay
-    setTimeout(async () => {
-      try {
-        const { monitoringService } = await import('./monitoring');
-        monitoringService.startPeriodicChecks();
-        log('Automated monitoring service started');
-      } catch (error) {
-        console.warn('Could not start monitoring service:', error);
-      }
-    }, 10000); // Wait 10 seconds after server start
-
-    // Auto-sync Stripe products and prices
-    try {
-      const { stripeAutomation } = await import('./services/stripe-automation');
-      await stripeAutomation.ensurePricesSync();
-      log('Stripe products synchronized');
-      
-      // Schedule periodic sync
-      setInterval(async () => {
-        try {
-          await stripeAutomation.scheduledSync();
-        } catch (error) {
-          console.warn('Scheduled Stripe sync failed:', error);
-        }
-      }, 60 * 60 * 1000); // Every hour
-      
-    } catch (error) {
-      console.warn('Could not sync Stripe prices:', error);
     }
 
     // Parse and validate port
