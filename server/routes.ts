@@ -943,15 +943,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Modifier le site avec l'IA
       const result = await siteModifier.modifySite(
         prompt, 
-        currentHtml || site.htmlContent || '', 
-        currentCss || site.cssContent || '',
+        currentHtml || site.content || '', 
+        currentCss || site.content || '',
         siteId
       );
 
       // Sauvegarder les modifications
       await storage.updateSite(siteId, {
-        htmlContent: result.htmlContent,
-        cssContent: result.cssContent,
+        content: result.htmlContent,
         updatedAt: new Date()
       });
       
@@ -992,8 +991,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Sauvegarder les modifications
       await storage.updateSite(siteId, {
-        htmlContent: result.htmlContent,
-        cssContent: result.cssContent,
+        content: result.htmlContent,
         updatedAt: new Date()
       });
       
@@ -1176,7 +1174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour activer automatiquement votre compte admin
   app.post("/api/admin/activate", isAuthenticated, async (req, res) => {
     try {
-      const currentUser = await storage.getUser(req.user!.id);
+      const currentUser = await storage.getUser(req.user!.claims.sub);
       
       if (!currentUser?.email) {
         return res.status(400).json({ message: "Email utilisateur requis" });
@@ -1237,7 +1235,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour promouvoir un utilisateur (réservée aux super admins)
   app.post("/api/admin/promote/:userId", isAuthenticated, async (req, res) => {
     try {
-      const currentUser = await storage.getUser(req.user!.id);
+      const currentUser = await storage.getUser(req.user!.claims.sub);
       
       // Vérifier si l'utilisateur actuel est un super admin
       if (!currentUser || currentUser.role !== 'super_admin') {

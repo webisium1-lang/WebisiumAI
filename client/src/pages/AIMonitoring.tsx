@@ -281,7 +281,7 @@ export default function AIMonitoring() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                {((aiDashboard as any)?.insights || []).map((insight: AIInsight, index: number) => (
+                {Array.isArray((aiDashboard as any)?.insights?.insights) ? (aiDashboard as any).insights.insights.map((insight: AIInsight, index: number) => (
                   <div 
                     key={index} 
                     className="p-4 border rounded-lg bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700"
@@ -317,7 +317,7 @@ export default function AIMonitoring() {
                       </div>
                     </div>
                   </div>
-                ))}
+                )) : null}
                 {(!(aiDashboard as any)?.insights || (aiDashboard as any).insights.length === 0) && (
                   <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                     🤖 L'IA analyse les données en continu... Nouveaux insights bientôt disponibles !
