@@ -63,19 +63,26 @@ export default function IntelligentAssistant() {
   // Données des services
   const { data: aiServices } = useQuery({
     queryKey: ['/api/ai/services'],
-    queryFn: () => apiRequest('GET', '/api/ai/services'),
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/ai/services');
+      return response.json();
+    },
   });
   
   const { data: aiStats } = useQuery({
     queryKey: ['/api/ai/intelligent/stats'],
-    queryFn: () => apiRequest('GET', '/api/ai/intelligent/stats'),
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/ai/intelligent/stats');
+      return response.json();
+    },
     refetchInterval: 30000, // Actualiser toutes les 30 secondes
   });
   
   // Mutations
   const generateContentMutation = useMutation({
     mutationFn: async ({ prompt, context }: { prompt: string; context?: any }) => {
-      return apiRequest('POST', '/api/ai/intelligent/generate', { prompt, context });
+      const response = await apiRequest('POST', '/api/ai/intelligent/generate', { prompt, context });
+      return response.json();
     },
     onSuccess: (data) => {
       const aiMessage: Message = {
@@ -102,7 +109,8 @@ export default function IntelligentAssistant() {
   
   const searchInternetMutation = useMutation({
     mutationFn: async ({ query, domain }: { query: string; domain?: string }) => {
-      return apiRequest('POST', '/api/ai/search', { query, domain });
+      const response = await apiRequest('POST', '/api/ai/search', { query, domain });
+      return response.json();
     },
     onSuccess: (data) => {
       const aiMessage: Message = {
@@ -129,7 +137,8 @@ export default function IntelligentAssistant() {
   
   const createSiteMutation = useMutation({
     mutationFn: async (businessDescription: string) => {
-      return apiRequest('POST', '/api/ai/create-complete-site', { businessDescription });
+      const response = await apiRequest('POST', '/api/ai/create-complete-site', { businessDescription });
+      return response.json();
     },
     onSuccess: (data) => {
       toast({
@@ -149,7 +158,8 @@ export default function IntelligentAssistant() {
   
   const saveMemoryMutation = useMutation({
     mutationFn: async ({ key, data }: { key: string; data: any }) => {
-      return apiRequest('POST', `/api/ai/memory/${key}`, { data });
+      const response = await apiRequest('POST', `/api/ai/memory/${key}`, { data });
+      return response.json();
     },
     onSuccess: () => {
       toast({
