@@ -7,10 +7,10 @@ import { stripeService } from "./services/stripe";
 import { openaiService } from "./services/openai";
 import { pdfService } from "./services/pdf";
 import { usageTracker } from "./services/usageTracking";
-import { adaptiveAI } from "./services/adaptive-ai";
+// import { adaptiveAI } from "./services/adaptive-ai"; // Disabled for debugging
 // import { performanceOptimizer } from "./services/performance-optimizer"; // Disabled for debugging
-import { featureGenerator } from "./services/feature-generator";
-import { exclusiveContent } from "./services/exclusive-content";
+// import { featureGenerator } from "./services/feature-generator"; // Disabled for debugging
+// import { exclusiveContent } from "./services/exclusive-content"; // Disabled for debugging
 import { aiImageService } from "./services/ai-image";
 import { intelligentAI } from "./services/intelligent-ai";
 import { geminiService } from "./services/gemini";
@@ -18,7 +18,7 @@ import { anthropicService } from "./services/anthropic";
 import { perplexityService } from "./services/perplexity";
 import { slackService } from "./services/slack";
 import { siteModifier } from "./services/site-modifier";
-import { aiSelfImprovementService } from "./services/ai-self-improvement";
+// import { aiSelfImprovementService } from "./services/ai-self-improvement"; // Already disabled
 import { insertSiteSchema, insertProductSchema, insertBlogPostSchema, insertChatConversationSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -593,18 +593,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ROUTES IA ADAPTATIVE & OPTIMISATION TEMPS RÉEL
   // ==========================================
 
-  // Dashboard IA Adaptative
+  // Dashboard IA Adaptative (disabled for debugging)
   app.get("/api/ai/dashboard", isAuthenticated, async (req, res) => {
     try {
-      const insights = await adaptiveAI.getLatestInsights();
-      const performanceMetrics = await adaptiveAI.getPerformanceMetrics();
-      const satisfactionTrends = await adaptiveAI.getUserSatisfactionTrends();
+      // const insights = await adaptiveAI.getLatestInsights();
+      // const performanceMetrics = await adaptiveAI.getPerformanceMetrics();
+      // const satisfactionTrends = await adaptiveAI.getUserSatisfactionTrends();
       
       res.json({
-        insights,
-        performanceMetrics,
-        satisfactionTrends,
-        timestamp: new Date()
+        insights: [],
+        performanceMetrics: {},
+        satisfactionTrends: [],
+        timestamp: new Date(),
+        status: "disabled"
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur dashboard IA: " + error.message });
@@ -629,46 +630,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Fonctionnalités auto-générées
+  // Fonctionnalités auto-générées (disabled for debugging)
   app.get("/api/features/auto", isAuthenticated, async (req, res) => {
     try {
-      const enabledFeatures = featureGenerator.getEnabledFeatures();
-      const availableFeatures = featureGenerator.getAvailableFeatures();
-      const usageStats = featureGenerator.getFeatureUsageStats();
+      // const enabledFeatures = featureGenerator.getEnabledFeatures();
+      // const availableFeatures = featureGenerator.getAvailableFeatures();
+      // const usageStats = featureGenerator.getFeatureUsageStats();
       
       res.json({
-        enabled: enabledFeatures,
-        available: availableFeatures,
-        usage: usageStats,
-        total: availableFeatures.length
+        enabled: [],
+        available: [],
+        usage: {},
+        total: 0,
+        status: "disabled"
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur fonctionnalités: " + error.message });
     }
   });
 
-  // Contenu exclusif
+  // Contenu exclusif (disabled for debugging)
   app.get("/api/content/exclusive", isAuthenticated, async (req, res) => {
     try {
       const { level, category } = req.query;
       
-      let templates = exclusiveContent.getExclusiveTemplates(level as string);
-      if (category) {
-        templates = exclusiveContent.getTemplatesByCategory(category as string);
-      }
+      // let templates = exclusiveContent.getExclusiveTemplates(level as string);
+      // if (category) {
+      //   templates = exclusiveContent.getTemplatesByCategory(category as string);
+      // }
       
-      const trends = exclusiveContent.getTopTrends();
-      const stats = exclusiveContent.getContentGenerationStats();
+      // const trends = exclusiveContent.getTopTrends();
+      // const stats = exclusiveContent.getContentGenerationStats();
       
       res.json({
-        templates,
-        trends,
-        stats,
+        templates: [],
+        trends: [],
+        stats: {},
         exclusivity: {
-          premium: templates.filter(t => t.exclusivityLevel === 'premium').length,
-          vip: templates.filter(t => t.exclusivityLevel === 'vip').length,
-          ultra: templates.filter(t => t.exclusivityLevel === 'ultra').length
-        }
+          premium: 0,
+          vip: 0,
+          ultra: 0
+        },
+        status: "disabled"
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur contenu exclusif: " + error.message });
@@ -1033,10 +1036,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/system/status", isAuthenticated, async (req, res) => {
     try {
       const status = {
-        adaptiveAI: true, // Toujours actif depuis que les services sont lancés
-        performanceOptimizer: true,
-        featureGenerator: true,
-        exclusiveContent: true,
+        adaptiveAI: false, // Disabled for debugging
+        performanceOptimizer: false, // Disabled for debugging  
+        featureGenerator: false, // Disabled for debugging
+        exclusiveContent: false, // Disabled for debugging
         realTimeMonitoring: true
       };
       
