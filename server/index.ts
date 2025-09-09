@@ -73,14 +73,16 @@ async function startServer() {
       log('Static file serving configured');
     }
 
-    // Start monitoring service in background (disabled for debugging)
-    // try {
-    //   const { monitoringService } = await import('./monitoring');
-    //   monitoringService.startPeriodicChecks();
-    //   log('Automated monitoring service started');
-    // } catch (error) {
-    //   console.warn('Could not start monitoring service:', error);
-    // }
+    // Start monitoring service in background with delay
+    setTimeout(async () => {
+      try {
+        const { monitoringService } = await import('./monitoring');
+        monitoringService.startPeriodicChecks();
+        log('Automated monitoring service started');
+      } catch (error) {
+        console.warn('Could not start monitoring service:', error);
+      }
+    }, 10000); // Wait 10 seconds after server start
 
     // Auto-sync Stripe products and prices
     try {
