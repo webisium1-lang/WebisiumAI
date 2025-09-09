@@ -1335,9 +1335,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   console.log('👑 Routes Admin enregistrées');
   console.log('🚨 Route de secours Admin enregistrée');
   
-  // Démarrage du système d'auto-amélioration IA
+  // Démarrage du système d'auto-amélioration IA (non-bloquant)
   console.log('🧠 Démarrage du système d\'auto-amélioration IA...');
-  aiSelfImprovementService.startPeriodicAnalysis();
+  // Start in background to avoid blocking server startup
+  setTimeout(async () => {
+    try {
+      await aiSelfImprovementService.startPeriodicAnalysis();
+    } catch (error: any) {
+      console.warn('⚠️ Auto-amélioration IA désactivée:', error.message);
+    }
+  }, 5000); // Wait 5 seconds after server startup
 
   const httpServer = createServer(app);
   return httpServer;

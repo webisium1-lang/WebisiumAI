@@ -41,17 +41,31 @@ class AISelfImprovementService {
     console.log('🧠 Début de l\'analyse IA auto-améliorante...');
 
     try {
-      // 1. Collecte des données système
-      const systemData = await this.collectSystemData();
+      // 1. Collecte des données système avec timeout
+      const systemData = await Promise.race([
+        this.collectSystemData(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 5000))
+      ]) as SystemAnalysis;
       
-      // 2. Analyse par IA
-      const insights = await this.generateAIInsights(systemData);
+      // 2. Analyse par IA avec fallback
+      let insights: ImprovementInsight[] = [];
+      try {
+        insights = await Promise.race([
+          this.generateAIInsights(systemData),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('AI Timeout')), 10000))
+        ]) as ImprovementInsight[];
+      } catch (aiError) {
+        console.log('🤖 IA indisponible, utilisation des améliorations par défaut...');
+        insights = this.getDefaultImprovements();
+      }
       
       // 3. Filtrage et priorisation
       const prioritizedInsights = this.prioritizeInsights(insights);
       
-      // 4. Auto-implémentation des améliorations sûres
-      await this.autoImplementSafeImprovements(prioritizedInsights);
+      // 4. Auto-implémentation des améliorations sûres (non-bloquant)
+      this.autoImplementSafeImprovements(prioritizedInsights).catch(error => {
+        console.warn('⚠️ Certaines auto-implémentations ont échoué:', error.message);
+      });
       
       // 5. Sauvegarde de l'historique
       this.improvementHistory.push(...prioritizedInsights);
@@ -62,10 +76,43 @@ class AISelfImprovementService {
       
     } catch (error) {
       console.error('❌ Erreur lors de l\'analyse IA:', error);
-      return [];
+      // Return default improvements instead of empty array
+      const defaultInsights = this.getDefaultImprovements();
+      this.improvementHistory.push(...defaultInsights);
+      return defaultInsights;
     } finally {
       this.isAnalyzing = false;
     }
+  }
+
+  /**
+   * Améliorations par défaut quand l'IA n'est pas disponible
+   */
+  private getDefaultImprovements(): ImprovementInsight[] {
+    return [
+      {
+        type: 'performance',
+        priority: 'medium',
+        title: 'Rate limiting API',
+        description: 'Protection contre les abus API',
+        implementation: 'Implémentation du middleware de rate limiting',
+        expectedImpact: 70,
+        autoImplementable: true,
+        estimatedTime: '5 minutes',
+        riskLevel: 'low'
+      },
+      {
+        type: 'performance',
+        priority: 'medium',
+        title: 'Compression Gzip automatique',
+        description: 'Réduction de la taille des réponses',
+        implementation: 'Activation de la compression Gzip',
+        expectedImpact: 60,
+        autoImplementable: true,
+        estimatedTime: '2 minutes',
+        riskLevel: 'low'
+      }
+    ];
   }
 
   /**
@@ -309,17 +356,28 @@ class AISelfImprovementService {
   /**
    * Lance l'analyse périodique (toutes les heures)
    */
-  startPeriodicAnalysis(): void {
+  async startPeriodicAnalysis(): Promise<void> {
     console.log('🔄 Démarrage de l\'analyse IA périodique...');
     
-    // Analyse immédiate
-    this.performAutoAnalysis();
-    
-    // Puis toutes les heures
-    setInterval(async () => {
-      console.log('⏰ Analyse IA périodique déclenchée...');
-      await this.performAutoAnalysis();
-    }, 60 * 60 * 1000); // 1 heure
+    try {
+      // Analyse immédiate (non-bloquante)
+      this.performAutoAnalysis().catch(error => {
+        console.warn('❌ Première analyse IA échouée:', error.message);
+      });
+      
+      // Puis toutes les heures
+      setInterval(async () => {
+        console.log('⏰ Analyse IA périodique déclenchée...');
+        try {
+          await this.performAutoAnalysis();
+        } catch (error) {
+          console.warn('❌ Analyse IA périodique échouée:', error.message);
+        }
+      }, 60 * 60 * 1000); // 1 heure
+    } catch (error) {
+      console.error('❌ Impossible de démarrer l\'analyse périodique:', error);
+      throw error;
+    }
   }
 }
 
