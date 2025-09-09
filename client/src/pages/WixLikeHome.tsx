@@ -382,10 +382,11 @@ export default function WixLikeHome() {
         </div>
       </div>
       
-      <AuthModal 
-        isOpen={showAuthModal} 
-        onClose={() => setShowAuthModal(false)} 
-      />
+      {showAuthModal && (
+        <AuthModal 
+          onClose={() => setShowAuthModal(false)} 
+        />
+      )}
     </div>
   );
 }
