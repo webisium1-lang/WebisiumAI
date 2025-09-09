@@ -2,3 +2,9 @@ modules = ["nodejs-20", "postgresql-16"]
 
 [nix]
 channel = "stable-25_05"
+
+[agent]
+integrations = ["javascript_database:1.0.0"]
+
+[objectStorage]
+defaultBucketID = "replit-objstore-ad9a46bc-fda6-447c-8302-cebf3905a528"
