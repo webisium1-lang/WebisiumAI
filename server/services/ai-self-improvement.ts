@@ -41,10 +41,10 @@ class AISelfImprovementService {
     console.log('🧠 Début de l\'analyse IA auto-améliorante...');
 
     try {
-      // 1. Collecte des données système avec timeout
+      // 1. Collecte des données système avec timeout étendu
       const systemData = await Promise.race([
         this.collectSystemData(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 5000))
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 30000))
       ]) as SystemAnalysis;
       
       // 2. Analyse par IA avec fallback
@@ -52,7 +52,7 @@ class AISelfImprovementService {
       try {
         insights = await Promise.race([
           this.generateAIInsights(systemData),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('AI Timeout')), 10000))
+          new Promise((_, reject) => setTimeout(() => reject(new Error('AI Timeout')), 45000))
         ]) as ImprovementInsight[];
       } catch (aiError) {
         console.log('🤖 IA indisponible, utilisation des améliorations par défaut...');
@@ -150,7 +150,13 @@ class AISelfImprovementService {
     }
 
     try {
-      const response = await openai.chat.completions.create({
+      // Retry logic for rate limiting
+      let attempts = 0;
+      const maxAttempts = 3;
+      
+      while (attempts < maxAttempts) {
+        try {
+          const response = await openai.chat.completions.create({
         model: "gpt-4",
         messages: [
           {
@@ -173,10 +179,24 @@ class AISelfImprovementService {
         ],
         response_format: { type: "json_object" },
         max_tokens: 2000
-      });
+          });
 
-      const result = JSON.parse(response.choices[0].message.content || '{"improvements": []}');
-      return result.improvements || [];
+          const result = JSON.parse(response.choices[0].message.content || '{"improvements": []}');
+          return result.improvements || [];
+        } catch (error: any) {
+          attempts++;
+          if (error?.status === 429 && attempts < maxAttempts) {
+            // Rate limited - wait and retry
+            const waitTime = Math.pow(2, attempts) * 5000; // Exponential backoff: 10s, 20s, 40s
+            console.log(`🔄 Rate limited, waiting ${waitTime/1000}s before retry ${attempts}/${maxAttempts}...`);
+            await new Promise(resolve => setTimeout(resolve, waitTime));
+            continue;
+          }
+          throw error;
+        }
+      }
+      
+      return this.generateMockInsights();
       
     } catch (error) {
       console.error('Erreur OpenAI:', error);
@@ -373,7 +393,7 @@ class AISelfImprovementService {
         } catch (error: any) {
           console.warn('❌ Analyse IA périodique échouée:', error.message);
         }
-      }, 60 * 60 * 1000); // 1 heure
+      }, 6 * 60 * 60 * 1000); // 6 heures au lieu de 1 heure pour réduire les appels API
     } catch (error: any) {
       console.error('❌ Impossible de démarrer l\'analyse périodique:', error);
       throw error;

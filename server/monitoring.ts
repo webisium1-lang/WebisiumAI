@@ -64,10 +64,19 @@ class MonitoringService {
   private async checkAI(): Promise<boolean> {
     try {
       const { openaiService } = await import('./services/openai');
-      // Test AI service (will use mock if no key)
-      await openaiService.generateContent('text', 'test', {});
+      // Test AI service with timeout and rate limit handling
+      await Promise.race([
+        openaiService.generateContent('text', 'test health check', { length: 'short' }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 10000))
+      ]);
       return true;
-    } catch {
+    } catch (error: any) {
+      // Consider rate limiting as "degraded" rather than "down"
+      if (error?.status === 429) {
+        console.log('⚠️ AI service rate limited, treating as degraded');
+        return true; // Rate limiting is temporary, service is still functional
+      }
+      console.log('❌ AI health check failed:', error?.message || 'Unknown error');
       return false;
     }
   }
