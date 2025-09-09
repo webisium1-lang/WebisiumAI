@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
-import { Brain, Zap, Cpu, TrendingUp, Star, Sparkles, Eye, BarChart3 } from 'lucide-react';
+import { Brain, Zap, Cpu, TrendingUp, Star, Sparkles, Eye, BarChart3, Shield, Lock } from 'lucide-react';
 
 interface AIInsight {
   type: 'optimization' | 'feature' | 'content' | 'performance';
@@ -29,25 +29,44 @@ export default function AIMonitoring() {
   const [realTimeData, setRealTimeData] = useState<any[]>([]);
   const [isConnected, setIsConnected] = useState(false);
 
-  // Récupération des données IA
+  // Vérification des droits d'administrateur
+  const { data: userProfile, isLoading: profileLoading } = useQuery({
+    queryKey: ['/api/auth/profile'],
+    retry: false
+  });
+
+  // Fonction pour vérifier si l'utilisateur est admin
+  const isUserAdmin = () => {
+    if (!userProfile) return false;
+    return userProfile.role === 'admin' || 
+           userProfile.role === 'super_admin' || 
+           userProfile.isUnlimited === true ||
+           (userProfile.email && ['webisium1@gmail.com', 'admin@webisium.com'].includes(userProfile.email.toLowerCase()));
+  };
+
+  // Récupération des données IA (seulement pour les admins)
   const { data: aiDashboard, isLoading: aiLoading } = useQuery({
     queryKey: ['/api/ai/dashboard'],
-    refetchInterval: 30000 // Refresh toutes les 30 secondes
+    refetchInterval: 30000, // Refresh toutes les 30 secondes
+    enabled: !profileLoading && isUserAdmin()
   });
 
   const { data: performanceData, isLoading: perfLoading } = useQuery({
     queryKey: ['/api/performance/metrics'],
-    refetchInterval: 10000 // Refresh toutes les 10 secondes
+    refetchInterval: 10000, // Refresh toutes les 10 secondes
+    enabled: !profileLoading && isUserAdmin()
   });
 
   const { data: featuresData, isLoading: featuresLoading } = useQuery({
     queryKey: ['/api/features/auto'],
-    refetchInterval: 60000 // Refresh toutes les minutes
+    refetchInterval: 60000, // Refresh toutes les minutes
+    enabled: !profileLoading && isUserAdmin()
   });
 
   const { data: exclusiveData, isLoading: exclusiveLoading } = useQuery({
     queryKey: ['/api/content/exclusive'],
-    refetchInterval: 120000 // Refresh toutes les 2 minutes
+    refetchInterval: 120000, // Refresh toutes les 2 minutes
+    enabled: !profileLoading && isUserAdmin()
   });
 
   // Connexion temps réel pour les insights - Temporairement désactivé
@@ -88,6 +107,55 @@ export default function AIMonitoring() {
     }
   };
 
+  // Vérification du statut de chargement
+  if (profileLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900 p-6">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-center">
+              <Shield className="w-16 h-16 mx-auto mb-4 animate-pulse text-blue-500" />
+              <p className="text-xl text-gray-600 dark:text-gray-300">
+                🔐 Vérification des autorisations...
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Vérification des droits d'administrateur
+  if (!isUserAdmin()) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-50 to-orange-100 dark:from-gray-900 dark:to-red-900 p-6">
+        <div className="max-w-4xl mx-auto">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-center">
+              <Lock className="w-16 h-16 mx-auto mb-4 text-red-500" />
+              <h1 className="text-3xl font-bold text-red-600 dark:text-red-400 mb-4">
+                🚫 Accès Restreint
+              </h1>
+              <p className="text-xl text-gray-600 dark:text-gray-300 mb-6">
+                Cette interface de monitoring est réservée aux administrateurs.
+              </p>
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-lg border border-red-200 dark:border-red-800">
+                <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-2">
+                  💼 Interface Professionnelle
+                </h2>
+                <p className="text-gray-600 dark:text-gray-400">
+                  L'interface de monitoring des performances et d'analyse IA est une fonctionnalité 
+                  avancée destinée à la surveillance technique de la plateforme.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Chargement des données pour les admins
   if (aiLoading || perfLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-900 p-6">
