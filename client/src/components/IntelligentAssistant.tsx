@@ -69,7 +69,7 @@ export default function IntelligentAssistant() {
     },
   });
   
-  const { data: aiStats } = useQuery({
+  const { data: aiStats } = useQuery<any>({
     queryKey: ['/api/ai/intelligent/stats'],
     queryFn: async () => {
       const response = await apiRequest('GET', '/api/ai/intelligent/stats');
