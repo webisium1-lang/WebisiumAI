@@ -1172,7 +1172,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour activer automatiquement votre compte admin
   app.post("/api/admin/activate", isAuthenticated, async (req, res) => {
     try {
-      const currentUser = await storage.getUser(req.user!.claims.sub);
+      const currentUser = await storage.getUser((req.user as any).claims.sub);
       
       if (!currentUser?.email) {
         return res.status(400).json({ message: "Email utilisateur requis" });
@@ -1209,7 +1209,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour vérifier le statut administrateur
   app.get("/api/admin/status", isAuthenticated, async (req, res) => {
     try {
-      const user = await storage.getUser(req.user!.claims.sub);
+      const user = await storage.getUser((req.user as any).claims.sub);
       
       if (!user) {
         return res.status(404).json({ message: "Utilisateur non trouvé" });
@@ -1233,7 +1233,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour promouvoir un utilisateur (réservée aux super admins)
   app.post("/api/admin/promote/:userId", isAuthenticated, async (req, res) => {
     try {
-      const currentUser = await storage.getUser(req.user!.claims.sub);
+      const currentUser = await storage.getUser((req.user as any).claims.sub);
       
       // Vérifier si l'utilisateur actuel est un super admin
       if (!currentUser || currentUser.role !== 'super_admin') {
@@ -1258,7 +1258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Route pour obtenir les limites utilisateur actuelles
   app.get("/api/user/limits", isAuthenticated, async (req, res) => {
     try {
-      const user = await storage.getUser(req.user!.claims.sub);
+      const user = await storage.getUser((req.user as any).claims.sub);
       
       if (!user) {
         return res.status(404).json({ message: "Utilisateur non trouvé" });
