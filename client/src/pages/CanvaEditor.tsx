@@ -95,7 +95,10 @@ export default function CanvaEditor({ siteId }: { siteId: string }) {
   // DONNÉES UTILISATEUR
   const { data: userLimits } = useQuery({
     queryKey: ['/api/user/limits'],
-    queryFn: () => apiRequest('GET', '/api/user/limits'),
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/user/limits');
+      return response.json();
+    },
   });
 
   useEffect(() => {
@@ -107,7 +110,8 @@ export default function CanvaEditor({ siteId }: { siteId: string }) {
   // MUTATIONS
   const generateAiImageMutation = useMutation({
     mutationFn: async (prompt: string) => {
-      return apiRequest('POST', '/api/ai/generate-image', { prompt, siteId });
+      const response = await apiRequest('POST', '/api/ai/generate-image', { prompt, siteId });
+      return response.json();
     },
     onSuccess: (data) => {
       // Ajouter l'image générée au canvas
