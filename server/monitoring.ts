@@ -63,6 +63,13 @@ class MonitoringService {
 
   private async checkAI(): Promise<boolean> {
     try {
+      // Skip AI health check during startup phase (first 5 minutes) to avoid rate limiting
+      const uptime = process.uptime();
+      if (uptime < 5 * 60) { // Less than 5 minutes uptime
+        console.log('🟡 Skipping AI health check during startup phase');
+        return true; // Assume healthy during startup
+      }
+
       const { openaiService } = await import('./services/openai');
       // Test AI service with timeout and rate limit handling
       await Promise.race([
@@ -113,13 +120,16 @@ class MonitoringService {
 
   // Periodic health check
   startPeriodicChecks(interval = 60000) { // Every minute
-    setInterval(async () => {
-      try {
-        await this.autoRestart();
-      } catch (error) {
-        console.error('Periodic health check failed:', error);
-      }
-    }, interval);
+    // Delay first check to avoid startup conflicts
+    setTimeout(() => {
+      setInterval(async () => {
+        try {
+          await this.autoRestart();
+        } catch (error) {
+          console.error('Periodic health check failed:', error);
+        }
+      }, interval);
+    }, 2 * 60 * 1000); // Wait 2 minutes before starting periodic checks
   }
 }
 

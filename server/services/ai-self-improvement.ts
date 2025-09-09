@@ -157,7 +157,7 @@ class AISelfImprovementService {
       while (attempts < maxAttempts) {
         try {
           const response = await openai.chat.completions.create({
-        model: "gpt-4",
+        model: "gpt-4o-mini",
         messages: [
           {
             role: "system",
@@ -380,12 +380,14 @@ class AISelfImprovementService {
     console.log('🔄 Démarrage de l\'analyse IA périodique...');
     
     try {
-      // Analyse immédiate (non-bloquante)
-      this.performAutoAnalysis().catch((error: any) => {
-        console.warn('❌ Première analyse IA échouée:', error.message);
-      });
+      // Délai d'attente avant la première analyse (éviter les appels immédiats au démarrage)
+      setTimeout(() => {
+        this.performAutoAnalysis().catch((error: any) => {
+          console.warn('❌ Première analyse IA échouée:', error.message);
+        });
+      }, 5 * 60 * 1000); // Première analyse après 5 minutes
       
-      // Puis toutes les heures
+      // Puis toutes les 6 heures
       setInterval(async () => {
         console.log('⏰ Analyse IA périodique déclenchée...');
         try {
