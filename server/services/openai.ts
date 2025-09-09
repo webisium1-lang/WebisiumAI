@@ -4,6 +4,10 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY || "demo-key" 
 });
 
+const hasValidAPIKey = () => {
+  return process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== "demo-key";
+};
+
 interface SiteGenerationParams {
   businessName: string;
   sector: string;
