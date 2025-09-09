@@ -151,23 +151,43 @@ Répondez uniquement en JSON avec cette structure exacte:
 
       const systemPrompt = systemPrompts[type as keyof typeof systemPrompts] || systemPrompts.text;
       
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o-mini", // Modèle accessible et stable
-        messages: [
-          {
-            role: "system",
-            content: systemPrompt
-          },
-          {
-            role: "user",
-            content: prompt
-          }
-        ],
-        temperature: 0.7,
-        max_tokens: options.length === 'long' ? 2500 : options.length === 'short' ? 800 : 1200 // Capacité adaptée
-      });
+      // Retry logic for rate limiting
+      let attempts = 0;
+      const maxAttempts = 3;
+      
+      while (attempts < maxAttempts) {
+        try {
+          const response = await openai.chat.completions.create({
+            model: "gpt-4o-mini", // Modèle accessible et stable
+            messages: [
+              {
+                role: "system",
+                content: systemPrompt
+              },
+              {
+                role: "user",
+                content: prompt
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: options.length === 'long' ? 2500 : options.length === 'short' ? 800 : 1200 // Capacité adaptée
+          });
 
-      return response.choices[0].message.content || this.getMockTextContent(type, prompt);
+          return response.choices[0].message.content || this.getMockTextContent(type, prompt);
+        } catch (error: any) {
+          attempts++;
+          if (error?.status === 429 && attempts < maxAttempts) {
+            // Rate limited - wait and retry with exponential backoff
+            const waitTime = Math.pow(2, attempts) * 3000; // 6s, 12s, 24s
+            console.log(`🔄 OpenAI rate limited, waiting ${waitTime/1000}s before retry ${attempts}/${maxAttempts}...`);
+            await new Promise(resolve => setTimeout(resolve, waitTime));
+            continue;
+          }
+          throw error;
+        }
+      }
+      
+      return this.getMockTextContent(type, prompt);
     } catch (error) {
       console.error("Content generation error:", error);
       return this.getMockTextContent(type, prompt);
