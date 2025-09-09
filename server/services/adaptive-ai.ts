@@ -57,11 +57,18 @@ export class AdaptiveAIService {
 
   // APPRENTISSAGE CONTINU EN TEMPS RÉEL
   async startContinuousLearning() {
-    setInterval(async () => {
-      await this.collectLearningData();
-      await this.generateInsights();
-      await this.autoOptimize();
-    }, 60000); // Toutes les minutes
+    // Délais avant le démarrage pour éviter les problèmes de démarrage
+    setTimeout(() => {
+      setInterval(async () => {
+        try {
+          await this.collectLearningData();
+          await this.generateInsights();
+          await this.autoOptimize();
+        } catch (error) {
+          console.log('⚠️ Erreur apprentissage continu:', error);
+        }
+      }, 10 * 60 * 1000); // Toutes les 10 minutes au lieu de 1 minute
+    }, 3 * 60 * 1000); // Démarrage après 3 minutes
   }
 
   async collectLearningData() {
@@ -134,21 +141,44 @@ export class AdaptiveAIService {
       
       Répondez en JSON uniquement.`;
 
-      const response = await this.openai.chat.completions.create({
-        model: "gpt-4o-mini",
-        messages: [
-          {
-            role: "system",
-            content: "Vous êtes une IA d'optimisation qui génère des insights d'amélioration pour une plateforme SaaS. Répondez uniquement en JSON valide."
-          },
-          {
-            role: "user",
-            content: prompt
+      // Retry logic for rate limiting
+      let attempts = 0;
+      const maxAttempts = 3;
+      let response = null;
+      
+      while (attempts < maxAttempts) {
+        try {
+          response = await this.openai.chat.completions.create({
+            model: "gpt-4o-mini",
+            messages: [
+              {
+                role: "system",
+                content: "Vous êtes une IA d'optimisation qui génère des insights d'amélioration pour une plateforme SaaS. Répondez uniquement en JSON valide."
+              },
+              {
+                role: "user",
+                content: prompt
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 1000
+          });
+          break;
+        } catch (error: any) {
+          attempts++;
+          if (error?.status === 429 && attempts < maxAttempts) {
+            const waitTime = Math.pow(2, attempts) * 5000;
+            console.log(`🔄 AdaptiveAI rate limited, waiting ${waitTime/1000}s before retry ${attempts}/${maxAttempts}...`);
+            await new Promise(resolve => setTimeout(resolve, waitTime));
+            continue;
           }
-        ],
-        temperature: 0.7,
-        max_tokens: 1000
-      });
+          throw error;
+        }
+      }
+      
+      if (!response) {
+        throw new Error('Failed to get response after all retry attempts');
+      }
 
       const rawResponse = response.choices[0].message.content || '[]';
       
