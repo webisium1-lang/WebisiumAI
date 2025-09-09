@@ -25,6 +25,11 @@ import {
 } from 'lucide-react';
 import { useLocation } from 'wouter';
 
+// Import des images générées par IA
+import dashboardInterface from '@assets/generated_images/Professional_SaaS_dashboard_interface_01e8cb0b.png';
+import heroBackground from '@assets/generated_images/Premium_hero_background_pattern_0ae5d07b.png';
+import aiBuilderInterface from '@assets/generated_images/AI_website_builder_interface_f6029bbc.png';
+
 const BUSINESS_TEMPLATES = [
   { id: 'restaurant', name: 'Restaurant', icon: '🍽️', description: 'Menu, réservations, galerie' },
   { id: 'boutique', name: 'Boutique', icon: '🛍️', description: 'E-commerce, paiements, inventaire' },
@@ -94,20 +99,27 @@ export default function WixLikeHome() {
   };
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
-      {/* Hero Section */}
-      <div className="container mx-auto px-6 py-12">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-gray-900 mb-6">
-            Créez votre site web avec l'
-            <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              IA Webisium
-            </span>
-          </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Décrivez votre projet en quelques mots et notre IA crée un site professionnel complet. 
-            Modifiez ensuite tout ce que vous voulez en temps réel !
-          </p>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 relative">
+      {/* Hero Section avec arrière-plan IA */}
+      <div 
+        className="relative bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `linear-gradient(rgba(255,255,255,0.9), rgba(255,255,255,0.95)), url(${heroBackground})`,
+          minHeight: '60vh'
+        }}
+      >
+        <div className="container mx-auto px-6 py-12">
+          <div className="text-center mb-12">
+            <h1 className="text-5xl font-bold text-gray-900 mb-6">
+              Créez votre site web avec l'
+              <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                IA Webisium
+              </span>
+            </h1>
+            <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+              Décrivez votre projet en quelques mots et notre IA crée un site professionnel complet. 
+              Modifiez ensuite tout ce que vous voulez en temps réel !
+            </p>
           
           <div className="flex items-center justify-center gap-4 mb-8">
             <Badge variant="secondary" className="px-4 py-2">
