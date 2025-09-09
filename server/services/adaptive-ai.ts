@@ -208,10 +208,11 @@ export class AdaptiveAIService {
 
   // AUTO-OPTIMISATION INTELLIGENTE
   async autoOptimize() {
-    const insights = await this.generateInsights();
-    // Ensure insights is always an array
-    const insightsArray = Array.isArray(insights) ? insights : [];
-    const autoImplementable = insightsArray.filter(i => i.autoImplementable && i.priority !== 'low');
+    try {
+      const insights = await this.generateInsights();
+      // Ensure insights is always an array
+      const insightsArray = Array.isArray(insights) ? insights : [];
+      const autoImplementable = insightsArray.filter(i => i.autoImplementable && i.priority !== 'low');
 
     for (const insight of autoImplementable) {
       await this.implementInsight(insight);
@@ -219,6 +220,9 @@ export class AdaptiveAIService {
 
     // Logs pour suivi
     console.log(`🤖 IA Adaptative: ${autoImplementable.length} optimisations automatiques appliquées`);
+    } catch (error) {
+      console.error('Erreur lors de l\'auto-optimisation:', error);
+    }
   }
 
   async implementInsight(insight: AIInsight) {

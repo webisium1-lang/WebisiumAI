@@ -65,7 +65,10 @@ export default function SiteBuilderEditor({ siteId }: SiteBuilderEditorProps) {
   // Données du site
   const { data: site, isLoading } = useQuery({
     queryKey: ['/api/sites', siteId],
-    queryFn: () => apiRequest('GET', `/api/sites/${siteId}`),
+    queryFn: async () => {
+      const response = await apiRequest('GET', `/api/sites/${siteId}`);
+      return response.json();
+    },
   });
   
   // Sauvegarder le site
@@ -92,12 +95,13 @@ export default function SiteBuilderEditor({ siteId }: SiteBuilderEditorProps) {
   // Modification IA
   const aiModificationMutation = useMutation({
     mutationFn: async (prompt: string) => {
-      return apiRequest('POST', '/api/ai/modify-site', {
+      const response = await apiRequest('POST', '/api/ai/modify-site', {
         siteId,
         prompt,
         currentHtml: site?.htmlContent,
         currentCss: site?.cssContent
       });
+      return response.json();
     },
     onSuccess: (data) => {
       toast({
@@ -120,12 +124,13 @@ export default function SiteBuilderEditor({ siteId }: SiteBuilderEditorProps) {
   // Ajouter extension
   const addExtensionMutation = useMutation({
     mutationFn: async (extensionId: string) => {
-      return apiRequest('POST', '/api/ai/add-extension', {
+      const response = await apiRequest('POST', '/api/ai/add-extension', {
         siteId,
         extensionId,
         currentHtml: site?.htmlContent,
         currentCss: site?.cssContent
       });
+      return response.json();
     },
     onSuccess: (data) => {
       toast({
