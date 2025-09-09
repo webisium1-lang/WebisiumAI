@@ -136,8 +136,10 @@ export default function WixLikeHome() {
             </Badge>
           </div>
         </div>
-        
-        {/* Générateur IA */}
+      </div>
+      
+      {/* Générateur IA */}
+      <div className="container mx-auto px-6 py-12">
         <div className="max-w-4xl mx-auto">
           <Card className="border-2 border-blue-200 shadow-xl">
             <CardHeader>
