@@ -18,7 +18,6 @@ import {
   Camera,
   MessageCircle,
   ArrowRight,
-  Magic,
   Loader2,
   Check
 } from 'lucide-react';

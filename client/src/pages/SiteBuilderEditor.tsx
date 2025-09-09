@@ -27,7 +27,7 @@ import {
   Smartphone,
   Monitor,
   Loader2,
-  Magic,
+  Sparkles,
   Zap,
   ShoppingCart,
   Calendar,
