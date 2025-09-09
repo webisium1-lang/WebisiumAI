@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
+import { useAuth } from '@/hooks/useAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -29,44 +30,41 @@ export default function AIMonitoring() {
   const [realTimeData, setRealTimeData] = useState<any[]>([]);
   const [isConnected, setIsConnected] = useState(false);
 
-  // Vérification des droits d'administrateur
-  const { data: userProfile, isLoading: profileLoading } = useQuery({
-    queryKey: ['/api/auth/profile'],
-    retry: false
-  });
+  // Utilisation du hook d'authentification
+  const { user, isLoading: profileLoading } = useAuth();
 
   // Fonction pour vérifier si l'utilisateur est admin
   const isUserAdmin = () => {
-    if (!userProfile) return false;
-    return userProfile.role === 'admin' || 
-           userProfile.role === 'super_admin' || 
-           userProfile.isUnlimited === true ||
-           (userProfile.email && ['webisium1@gmail.com', 'admin@webisium.com'].includes(userProfile.email.toLowerCase()));
+    if (!user) return false;
+    return user.role === 'admin' || 
+           user.role === 'super_admin' || 
+           user.isUnlimited === true ||
+           (user.email && ['webisium1@gmail.com', 'admin@webisium.com'].includes(user.email.toLowerCase()));
   };
 
   // Récupération des données IA (seulement pour les admins)
   const { data: aiDashboard, isLoading: aiLoading } = useQuery({
     queryKey: ['/api/ai/dashboard'],
     refetchInterval: 30000, // Refresh toutes les 30 secondes
-    enabled: !profileLoading && isUserAdmin()
+    enabled: Boolean(!profileLoading && isUserAdmin())
   });
 
   const { data: performanceData, isLoading: perfLoading } = useQuery({
     queryKey: ['/api/performance/metrics'],
     refetchInterval: 10000, // Refresh toutes les 10 secondes
-    enabled: !profileLoading && isUserAdmin()
+    enabled: Boolean(!profileLoading && isUserAdmin())
   });
 
   const { data: featuresData, isLoading: featuresLoading } = useQuery({
     queryKey: ['/api/features/auto'],
     refetchInterval: 60000, // Refresh toutes les minutes
-    enabled: !profileLoading && isUserAdmin()
+    enabled: Boolean(!profileLoading && isUserAdmin())
   });
 
   const { data: exclusiveData, isLoading: exclusiveLoading } = useQuery({
     queryKey: ['/api/content/exclusive'],
     refetchInterval: 120000, // Refresh toutes les 2 minutes
-    enabled: !profileLoading && isUserAdmin()
+    enabled: Boolean(!profileLoading && isUserAdmin())
   });
 
   // Connexion temps réel pour les insights - Temporairement désactivé
