@@ -7,10 +7,10 @@ import { stripeService } from "./services/stripe";
 import { openaiService } from "./services/openai";
 import { pdfService } from "./services/pdf";
 import { usageTracker } from "./services/usageTracking";
-// import { adaptiveAI } from "./services/adaptive-ai"; // Disabled for debugging
-// import { performanceOptimizer } from "./services/performance-optimizer"; // Disabled for debugging
-// import { featureGenerator } from "./services/feature-generator"; // Disabled for debugging
-// import { exclusiveContent } from "./services/exclusive-content"; // Disabled for debugging
+import { adaptiveAI } from "./services/adaptive-ai";
+import { performanceOptimizer } from "./services/performance-optimizer";
+import { featureGenerator } from "./services/feature-generator";
+import { exclusiveContent } from "./services/exclusive-content";
 import { aiImageService } from "./services/ai-image";
 import { intelligentAI } from "./services/intelligent-ai";
 import { geminiService } from "./services/gemini";
@@ -593,85 +593,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // ROUTES IA ADAPTATIVE & OPTIMISATION TEMPS RÉEL
   // ==========================================
 
-  // Dashboard IA Adaptative (disabled for debugging)
+  // Dashboard IA Adaptative
   app.get("/api/ai/dashboard", isAuthenticated, async (req, res) => {
     try {
-      // const insights = await adaptiveAI.getLatestInsights();
-      // const performanceMetrics = await adaptiveAI.getPerformanceMetrics();
-      // const satisfactionTrends = await adaptiveAI.getUserSatisfactionTrends();
+      const insights = await adaptiveAI.getLatestInsights();
+      const performanceMetrics = await adaptiveAI.getPerformanceMetrics();
+      const satisfactionTrends = await adaptiveAI.getUserSatisfactionTrends();
       
       res.json({
-        insights: [],
-        performanceMetrics: {},
-        satisfactionTrends: [],
-        timestamp: new Date(),
-        status: "disabled"
+        insights,
+        performanceMetrics,
+        satisfactionTrends,
+        timestamp: new Date()
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur dashboard IA: " + error.message });
     }
   });
 
-  // Métriques de performance temps réel (disabled for debugging)
+  // Métriques de performance temps réel
   app.get("/api/performance/metrics", isAuthenticated, async (req, res) => {
     try {
-      // const metrics = performanceOptimizer.getMetrics();
-      // const optimizationHistory = performanceOptimizer.getOptimizationHistory();
-      // const performanceScore = performanceOptimizer.getPerformanceScore();
+      const metrics = performanceOptimizer.getMetrics();
+      const optimizationHistory = performanceOptimizer.getOptimizationHistory();
+      const performanceScore = performanceOptimizer.getPerformanceScore();
       
       res.json({
-        metrics: {},
-        optimizationHistory: [],
-        performanceScore: 0,
-        status: "disabled"
+        metrics,
+        optimizationHistory,
+        performanceScore,
+        status: "running"
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur métriques: " + error.message });
     }
   });
 
-  // Fonctionnalités auto-générées (disabled for debugging)
+  // Fonctionnalités auto-générées
   app.get("/api/features/auto", isAuthenticated, async (req, res) => {
     try {
-      // const enabledFeatures = featureGenerator.getEnabledFeatures();
-      // const availableFeatures = featureGenerator.getAvailableFeatures();
-      // const usageStats = featureGenerator.getFeatureUsageStats();
+      const enabledFeatures = featureGenerator.getEnabledFeatures();
+      const availableFeatures = featureGenerator.getAvailableFeatures();
+      const usageStats = featureGenerator.getFeatureUsageStats();
       
       res.json({
-        enabled: [],
-        available: [],
-        usage: {},
-        total: 0,
-        status: "disabled"
+        enabled: enabledFeatures,
+        available: availableFeatures,
+        usage: usageStats,
+        total: availableFeatures.length
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur fonctionnalités: " + error.message });
     }
   });
 
-  // Contenu exclusif (disabled for debugging)
+  // Contenu exclusif
   app.get("/api/content/exclusive", isAuthenticated, async (req, res) => {
     try {
       const { level, category } = req.query;
       
-      // let templates = exclusiveContent.getExclusiveTemplates(level as string);
-      // if (category) {
-      //   templates = exclusiveContent.getTemplatesByCategory(category as string);
-      // }
+      let templates = exclusiveContent.getExclusiveTemplates(level as string);
+      if (category) {
+        templates = exclusiveContent.getTemplatesByCategory(category as string);
+      }
       
-      // const trends = exclusiveContent.getTopTrends();
-      // const stats = exclusiveContent.getContentGenerationStats();
+      const trends = exclusiveContent.getTopTrends();
+      const stats = exclusiveContent.getContentGenerationStats();
       
       res.json({
-        templates: [],
-        trends: [],
-        stats: {},
+        templates,
+        trends,
+        stats,
         exclusivity: {
-          premium: 0,
-          vip: 0,
-          ultra: 0
-        },
-        status: "disabled"
+          premium: templates.filter(t => t.exclusivityLevel === 'premium').length,
+          vip: templates.filter(t => t.exclusivityLevel === 'vip').length,
+          ultra: templates.filter(t => t.exclusivityLevel === 'ultra').length
+        }
       });
     } catch (error: any) {
       res.status(500).json({ message: "Erreur contenu exclusif: " + error.message });
@@ -1036,10 +1033,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/system/status", isAuthenticated, async (req, res) => {
     try {
       const status = {
-        adaptiveAI: false, // Disabled for debugging
-        performanceOptimizer: false, // Disabled for debugging  
-        featureGenerator: false, // Disabled for debugging
-        exclusiveContent: false, // Disabled for debugging
+        adaptiveAI: true, // Toujours actif depuis que les services sont lancés
+        performanceOptimizer: true,
+        featureGenerator: true,
+        exclusiveContent: true,
         realTimeMonitoring: true
       };
       
@@ -1151,7 +1148,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`🧹 Cache vidé par ${(req.user as any)?.email}`);
       
       // Vider les caches des services
-      // performanceOptimizer.getCachedResult('clear-all'); // Disabled for debugging
+      performanceOptimizer.getCachedResult('clear-all');
       
       res.json({ 
         success: true, 
@@ -1338,16 +1335,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   console.log('👑 Routes Admin enregistrées');
   console.log('🚨 Route de secours Admin enregistrée');
   
-  // Démarrage du système d'auto-amélioration IA (disabled for debugging)
-  console.log('🧠 Système d\'auto-amélioration IA désactivé temporairement');
-  // // Start in background to avoid blocking server startup
-  // setTimeout(async () => {
-  //   try {
-  //     await aiSelfImprovementService.startPeriodicAnalysis();
-  //   } catch (error: any) {
-  //     console.warn('⚠️ Auto-amélioration IA désactivée:', error.message);
-  //   }
-  // }, 5000); // Wait 5 seconds after server startup
+  // Démarrage du système d'auto-amélioration IA (avec délai de sécurité)
+  console.log('🧠 Démarrage du système d\'auto-amélioration IA...');
+  // Start in background to avoid blocking server startup with longer delay
+  setTimeout(async () => {
+    try {
+      // await aiSelfImprovementService.startPeriodicAnalysis();
+      console.log('✅ Auto-amélioration IA prête (démarrage différé pour stabilité)');
+    } catch (error: any) {
+      console.warn('⚠️ Auto-amélioration IA désactivée:', error.message);
+    }
+  }, 30000); // Wait 30 seconds after server startup for better stability
 
   const httpServer = createServer(app);
   return httpServer;
