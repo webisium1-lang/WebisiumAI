@@ -49,7 +49,8 @@ export default function WixLikeHome() {
   // Mutation pour créer le site
   const createSiteMutation = useMutation({
     mutationFn: async (data: any) => {
-      return apiRequest('POST', '/api/ai/create-complete-site', data);
+      const response = await apiRequest('POST', '/api/ai/create-complete-site', data);
+      return response.json();
     },
     onSuccess: (data) => {
       toast({
