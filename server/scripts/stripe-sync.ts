@@ -20,45 +20,44 @@ const WEBISIUM_PLANS: PlanConfig[] = [
   {
     id: 'classic',
     name: 'Pack Classic',
-    description: 'Site vitrine avec IA basique - Parfait pour débuter',
+    description: 'Site vitrine ou portfolio (3 pages) avec IA basique - Parfait pour débuter',
     price: 12,
     features: [
-      'Site vitrine professionnel',
-      'IA basique pour titres et slogans', 
-      'Jusqu\'à 3 pages',
-      'Support email sous 48h',
-      'Hébergement inclus'
+      'Site vitrine ou portfolio (3 pages)',
+      'IA basique : titres & slogans personnalisés',
+      'Upload logo/photo + choix de thème (3 templates)',
+      'Export HTML (.zip) + hébergement monsite.webisium.io',
+      'Support email (48h)'
     ]
   },
   {
     id: 'medium', 
     name: 'Pack Medium',
-    description: 'Sites illimités avec IA avancée - Pour les entrepreneurs',
+    description: 'Pages illimitées avec IA avancée et blog - Pour les entrepreneurs',
     price: 29,
     features: [
-      'Sites illimités',
-      'IA avancée pour textes longs et SEO',
-      'Blog intégré',
-      'Formulaires de contact',
-      'Galerie d\'images',
-      'Domaine personnalisé',
-      'Support prioritaire sous 24h'
+      'Tout Classic, plus :',
+      'Pages illimitées',
+      'IA avancée : textes longs + SEO personnalisé',
+      'Formulaires de contact & galeries photo',
+      'Blog personnel/professionnel (gestion articles)',
+      'Hébergement + domaine personnalisé (setup guidé)',
+      'Support prioritaire (<24h)'
     ]
   },
   {
     id: 'big',
     name: 'Pack Big', 
-    description: 'Solution complète avec e-commerce - Pour les pros',
+    description: 'Solution complète avec IA PRO et e-commerce - Pour les professionnels',
     price: 69,
     features: [
-      'Tout du Pack Medium',
-      'IA PRO avec génération complète',
-      'E-commerce complet',
-      'Drag & drop avancé',
-      'Analytics avancées',
-      'Support chat en direct',
-      'Support téléphone',
-      'Intégrations premium'
+      'Tout Medium, plus :',
+      'IA PRO : génération complète site/portfolio en 1 clic (textes + images)',
+      'Éditeur visual drag & drop illimité',
+      'E-commerce complet ou portfolio avancé (paiements Stripe)',
+      'Blog avancé avec génération IA + planification',
+      'Facturation automatique & gestion professionnelle',
+      'Support chat en direct'
     ]
   }
 ];
