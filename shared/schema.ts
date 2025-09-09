@@ -160,7 +160,7 @@ export const sitePages = pgTable("site_pages", {
   metaKeywords: text("meta_keywords").array(),
   isPublished: boolean("is_published").default(false),
   sortOrder: integer("sort_order").default(0),
-  parentPageId: varchar("parent_page_id").references(() => sitePages.id),
+  parentPageId: varchar("parent_page_id"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -304,7 +304,7 @@ export const blogPosts = pgTable("blog_posts", {
 export const blogComments = pgTable("blog_comments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   blogPostId: varchar("blog_post_id").notNull().references(() => blogPosts.id, { onDelete: "cascade" }),
-  parentCommentId: varchar("parent_comment_id").references(() => blogComments.id),
+  parentCommentId: varchar("parent_comment_id"),
   authorName: varchar("author_name").notNull(),
   authorEmail: varchar("author_email").notNull(),
   authorWebsite: varchar("author_website"),
