@@ -18,6 +18,7 @@ import { anthropicService } from "./services/anthropic";
 import { perplexityService } from "./services/perplexity";
 import { slackService } from "./services/slack";
 import { siteModifier } from "./services/site-modifier";
+import { aiSelfImprovementService } from "./services/ai-self-improvement";
 import { insertSiteSchema, insertProductSchema, insertBlogPostSchema, insertChatConversationSchema, insertChatMessageSchema } from "@shared/schema";
 import { z } from "zod";
 
@@ -1333,6 +1334,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   console.log('🔧 Routes App Manager enregistrées');
   console.log('👑 Routes Admin enregistrées');
   console.log('🚨 Route de secours Admin enregistrée');
+  
+  // Démarrage du système d'auto-amélioration IA
+  console.log('🧠 Démarrage du système d\'auto-amélioration IA...');
+  aiSelfImprovementService.startPeriodicAnalysis();
 
   const httpServer = createServer(app);
   return httpServer;
